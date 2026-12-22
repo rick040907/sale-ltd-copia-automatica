@@ -37,7 +37,7 @@
   <thead><tr><th>Giorno</th><th>Storm</th><th>Capital</th><th>Money House</th><th>Totale reale</th></tr></thead>
   <tbody id="rows"></tbody>
 </table>
-<p class="note">Pips netti giornalieri delle operazioni chiuse, copiate su conto demo MT5 (lotto 0.01). Dal 22 dicembre 2026 Storm è simulata: i suoi pips sono mostrati separatamente e non rientrano nel totale reale. La giornata in corso è parziale e si aggiorna a ogni chiusura.</p>
+<p class="note">Pips netti giornalieri delle operazioni chiuse, copiate su conto demo MT5 (lotto 0.01). Dal 22 dicembre 2026 Storm è simulata: i suoi pips sono mostrati separatamente e non rientrano nel totale reale. La giornata in corso è parziale e si aggiorna a ogni chiusura. I giorni 16–20 dicembre sono la fase di learning del copier: il totale ufficiale conta dal 21 dicembre.</p>
 <script>
 const fmt = v => v === null || v === undefined ? "—" :
   (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1).replace(".", ",");
@@ -66,8 +66,13 @@ function render(data) {
   document.getElementById("updated").textContent =
     "Ultimo aggiornamento: " + new Date(data.updatedAt).toLocaleString("it-IT");
 
+  const LEARNING_UNTIL = "2026-12-20";
+  const official = days.filter(d => d.date > LEARNING_UNTIL);
+  const sumO = k => official.reduce((a, d) => a + (d[k] || 0), 0);
+  const officialTotal = sumO("stormReal") + sumO("capital") + sumO("moneyHouse");
   const cards = [
-    ["Totale reale cumulato", total],
+    ["Totale ufficiale (dal 21 dic)", officialTotal],
+    ["Totale reale con learning", total],
     ["Oggi (parziale)", todayTotal],
     ["LTD Capital", capital],
     ["LTD Money House", mh],
@@ -91,7 +96,7 @@ function render(data) {
       ? `<span class="${cls(d.stormSim)}">${fmt(d.stormSim)}</span> <span class="badge">SIM</span>`
       : `<span class="${cls(d.stormReal)}">${fmt(d.stormReal)}</span>`;
     return `<tr class="${d.partial ? "partial" : ""}">
-      <td>${dayLabel(d.date)}${d.partial ? ' <span class="badge">IN CORSO</span>' : ""}</td>
+      <td>${dayLabel(d.date)}${d.partial ? ' <span class="badge">IN CORSO</span>' : ""}${d.date <= "2026-12-20" ? ' <span class="badge">LEARNING</span>' : ""}</td>
       <td>${storm}</td>
       <td class="${cls(d.capital)}">${fmt(d.capital)}</td>
       <td class="${cls(d.moneyHouse)}">${fmt(d.moneyHouse)}</td>
