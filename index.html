@@ -42,9 +42,9 @@
 <div class="grid" id="cards"></div>
 <div class="chart">
   <div class="legend">
-    <span style="--c:#38bdf8">Storm</span>
-    <span style="--c:#f59e0b">Capital</span>
-    <span style="--c:#a78bfa">Money House</span>
+    <span style="--c:#a78bfa">Storm</span>
+    <span style="--c:#38bdf8">Capital</span>
+    <span style="--c:#f59e0b">Money House</span>
   </div>
   <div id="chart"></div>
 </div>
@@ -102,9 +102,9 @@ function render(data) {
   // una barra per sala per giorno, positivi sopra e negativi sotto lo zero,
   // giorni learning attenuati.
   const series = [
-    ["Storm", "#38bdf8", d => d.stormSim !== null && d.stormSim !== undefined ? d.stormSim : d.stormReal],
-    ["Capital", "#f59e0b", d => d.capital],
-    ["Money House", "#a78bfa", d => d.moneyHouse],
+    ["Storm", "#a78bfa", d => d.stormSim !== null && d.stormSim !== undefined ? d.stormSim : d.stormReal],
+    ["Capital", "#38bdf8", d => d.capital],
+    ["Money House", "#f59e0b", d => d.moneyHouse],
   ];
   const vals = days.flatMap(d => series.map(([, , get]) => get(d) || 0));
   const maxV = Math.max(...vals, 1), minV = Math.min(...vals, -1);
