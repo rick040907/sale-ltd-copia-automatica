@@ -29,11 +29,9 @@
   tr.divider td{background:rgba(148,163,184,.10);color:var(--muted);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;text-align:left;padding:6px 12px}
   .badge{color:var(--accent);font-size:.72rem;font-weight:700}
   .badge-learning{color:var(--muted)}
-  .chart{display:flex;align-items:flex-end;gap:6px;height:140px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:16px;overflow-x:auto}
-  .bar-wrap{flex:1;min-width:34px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
-  .bar{width:70%;border-radius:4px 4px 0 0;min-height:2px}
-  .bar.learning{opacity:.35}
-  .bar-label{color:var(--muted);font-size:.68rem;margin-top:6px;white-space:nowrap}
+  .chart{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:16px;overflow-x:auto}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-bottom:8px}
+  .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
   .note{color:var(--muted);font-size:.8rem;margin-top:12px;line-height:1.5}
 </style>
 </head>
@@ -42,7 +40,14 @@
 <div class="sub" id="updated">Caricamento…</div>
 <div class="headline" id="headline"></div>
 <div class="grid" id="cards"></div>
-<div class="chart" id="chart"></div>
+<div class="chart">
+  <div class="legend">
+    <span style="--c:#38bdf8">Storm</span>
+    <span style="--c:#f59e0b">Capital</span>
+    <span style="--c:#a78bfa">Money House</span>
+  </div>
+  <div id="chart"></div>
+</div>
 <table>
   <thead><tr><th>Giorno</th><th>Storm</th><th>Capital</th><th>Money House</th><th>Totale reale</th></tr></thead>
   <tbody id="rows"></tbody>
@@ -93,14 +98,36 @@ function render(data) {
   document.getElementById("cards").innerHTML = cards.map(([l, v, det]) =>
     `<div class="card"><div class="label">${l}</div><div class="value ${cls(v)}">${fmt(v)}</div>${det ? `<div class="detail">${det}</div>` : ""}</div>`).join("");
 
-  const max = Math.max(...days.map(d => Math.abs(dayTotal(d))), 1);
-  document.getElementById("chart").innerHTML = days.map(d => {
-    const t = dayTotal(d);
-    const h = Math.max(Math.abs(t) / max * 100, 2);
-    const c = t >= 0 ? "var(--pos)" : "var(--neg)";
-    const learn = d.date <= LEARNING_UNTIL ? " learning" : "";
-    return `<div class="bar-wrap" title="${dayLabel(d.date)}: ${fmt(t)} pips"><div class="bar${learn}" style="height:${h}%;background:${c}"></div><div class="bar-label">${dayLabel(d.date)}</div></div>`;
-  }).join("");
+  // Grafico a barre raggruppate per sala, come la dashboard in app:
+  // una barra per sala per giorno, positivi sopra e negativi sotto lo zero,
+  // giorni learning attenuati.
+  const series = [
+    ["Storm", "#38bdf8", d => d.stormSim !== null && d.stormSim !== undefined ? d.stormSim : d.stormReal],
+    ["Capital", "#f59e0b", d => d.capital],
+    ["Money House", "#a78bfa", d => d.moneyHouse],
+  ];
+  const vals = days.flatMap(d => series.map(([, , get]) => get(d) || 0));
+  const maxV = Math.max(...vals, 1), minV = Math.min(...vals, -1);
+  const W = Math.max(days.length * 64, 320), H = 190, padT = 8, padB = 22;
+  const plotH = H - padT - padB;
+  const y = v => padT + (maxV - v) / (maxV - minV) * plotH;
+  const groupW = W / days.length, barW = Math.min(groupW / 4, 14);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Grafico pips giornalieri per sala">`;
+  svg += `<line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--border)" stroke-width="1"/>`;
+  days.forEach((d, i) => {
+    const cx = groupW * i + groupW / 2;
+    const opacity = d.date <= LEARNING_UNTIL ? 0.35 : 1;
+    series.forEach(([name, color, get], j) => {
+      const v = get(d);
+      if (v === null || v === undefined) return;
+      const x = cx + (j - 1) * (barW + 2) - barW / 2;
+      const top = Math.min(y(v), y(0)), height = Math.max(Math.abs(y(v) - y(0)), 2);
+      svg += `<rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${barW}" height="${height.toFixed(1)}" rx="2" fill="${color}" opacity="${opacity}"><title>${dayLabel(d.date)} ${name}: ${fmt(v)} pips</title></rect>`;
+    });
+    svg += `<text x="${cx}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--muted)">${dayLabel(d.date)}</text>`;
+  });
+  svg += "</svg>";
+  document.getElementById("chart").innerHTML = svg;
 
   const row = d => {
     const storm = d.stormSim !== null && d.stormSim !== undefined
