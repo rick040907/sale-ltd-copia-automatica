@@ -63,6 +63,8 @@
     <span style="--c:#7c3aed">Storm V2 filtro</span>
     <span style="--c:#0284c7">Capital test</span>
     <span style="--c:#b45309">Money House test</span>
+    <span style="--c:#fbbf24">MH 1 gamba</span>
+    <span style="--c:#92400e">MH filtro rischio</span>
   </div>
   <div id="chart"></div>
 </div>
@@ -192,7 +194,9 @@ function render(data) {
         "Storm": [["Storm V1 banking", "#c4b5fd", "stormV1", -0.22],
                   ["Storm V2 filtro rischio", "#7c3aed", "stormV2", 0.22]],
         "Capital": [["Capital test ottimizzazione", "#0284c7", "capitalOpt", 0]],
-        "Money House": [["Money House test ottimizzazione", "#b45309", "moneyHouseOpt", 0]],
+        "Money House": [["MH 1 gamba", "#fbbf24", "moneyHouse1", -0.30],
+                        ["Money House test ottimizzazione", "#b45309", "moneyHouseOpt", 0],
+                        ["MH filtro rischio", "#92400e", "moneyHouseFilt", 0.30]],
       }[name] || [];
       const bd = (data.booksByDay || {})[d.date] || {};
       overlays.forEach(([label, ocolor, key, shift]) => {
@@ -284,7 +288,7 @@ function renderTraining(data) {
   if (data.stormTraining) document.getElementById("training-books").innerHTML = renderBooks(data.stormTraining.books);
   if (data.optimization) {
     const cap = data.optimization.books.filter(b => b.id === "Capital");
-    const mh = data.optimization.books.filter(b => b.id === "Money House");
+    const mh = data.optimization.books.filter(b => b.id.startsWith("Money House"));
     document.getElementById("opt-capital-books").innerHTML = renderBooks(cap);
     document.getElementById("opt-moneyhouse-books").innerHTML = renderBooks(mh);
   }
