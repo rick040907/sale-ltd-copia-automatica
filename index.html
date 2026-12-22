@@ -76,12 +76,15 @@
 </aside>
 </div>
 <button id="training-btn" style="background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:12px 18px;font-size:.95rem;font-weight:600;cursor:pointer;margin-bottom:12px">
-  <img class="avatar" src="storm.jpg" alt="">Training Storm: come stiamo imparando a renderla profittevole
+  <img class="avatar" src="storm.jpg" alt="">Training e ottimizzazione: come stiamo migliorando le sale
 </button>
 <section id="training" hidden style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px">
   <h2 style="font-size:1.1rem;margin-bottom:8px">Training Storm</h2>
   <p class="note" style="margin:0 0 12px">Storm è in simulazione: nessun ordine reale. Stiamo testando in parallelo tre modi di gestire i suoi segnali (libri virtuali V0, V1, V2) per capire quale li rende profittevoli. L'analisi dei primi trade ha mostrato che le perdite vengono da pochi stop loss pieni molto lontani dal prezzo di ingresso e dal profitto che torna indietro senza essere incassato. Giudizio dopo 30–40 trade: Storm tornerà reale solo se una variante dimostra expectancy positiva.</p>
   <div id="training-books"></div>
+  <h2 style="font-size:1.1rem;margin:18px 0 8px">Ottimizzazione Capital e Money House</h2>
+  <p class="note" style="margin:0 0 12px">Dal 22 dicembre 2026 anche sulle sale reali applichiamo banking e breakeven anticipato: a +20 pips chiudiamo 2 gambe e lasciamo il runner a breakeven, senza aspettare la dichiarazione della sala che spesso arriva dopo il ritracciamento. È un test di ottimizzazione della gestione: i risultati non sono più attribuibili solo alle sale, ma alla combinazione segnali + gestione ottimizzata.</p>
+  <div id="optimization-books"></div>
 </section>
 <p class="note">Pips netti giornalieri delle operazioni chiuse, copiate su conto demo MT5 (lotto 0.01). Dal 22 dicembre 2026 Storm è stata messa in simulazione date le sue prestazioni negative con la copia automatica delle sue operazioni (non viene messa in dubbio l'efficacia della sala, ma si dimostra che seguirla richiede esperienza e non è da copiare e incollare meccanicamente): i suoi pips simulati sono mostrati separatamente e non rientrano nel totale reale. La giornata in corso è parziale e si aggiorna a ogni chiusura. I giorni 16–20 dicembre sono la fase di learning del copier: il totale ufficiale conta dal 21 dicembre.</p>
 <script>
@@ -223,10 +226,8 @@ document.getElementById("training-btn").addEventListener("click", () => {
   if (!s.hidden) s.scrollIntoView({behavior: "smooth", block: "start"});
 });
 
-function renderTraining(data) {
-  const t = data.stormTraining;
-  if (!t) return;
-  document.getElementById("training-books").innerHTML = t.books.map(b =>
+function renderBooks(books) {
+  return books.map(b =>
     `<div style="border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px">
        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
          <strong>${b.id} · ${b.name}</strong>
@@ -235,6 +236,11 @@ function renderTraining(data) {
        <p class="note" style="margin:6px 0">${b.desc}</p>
        <div class="note" style="margin:0">Trade: ${b.trades}${b.winrate !== null && b.winrate !== undefined ? " · Winrate: " + b.winrate.toFixed(0) + "%" : ""}${b.trades ? " · Media: " + fmt(b.pips / b.trades) + " pips/trade" : " · in raccolta dati"}</div>
      </div>`).join("");
+}
+
+function renderTraining(data) {
+  if (data.stormTraining) document.getElementById("training-books").innerHTML = renderBooks(data.stormTraining.books);
+  if (data.optimization) document.getElementById("optimization-books").innerHTML = renderBooks(data.optimization.books);
 }
 
 load();
