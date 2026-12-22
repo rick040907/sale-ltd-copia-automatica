@@ -32,6 +32,7 @@
   .chart{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:16px;overflow-x:auto}
   .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-bottom:8px}
   .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
+  .avatar{width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:-6px;margin-right:6px}
   .note{color:var(--muted);font-size:.8rem;margin-top:12px;line-height:1.5}
 </style>
 </head>
@@ -42,14 +43,14 @@
 <div class="grid" id="cards"></div>
 <div class="chart">
   <div class="legend">
-    <span style="--c:#a78bfa">Storm</span>
-    <span style="--c:#38bdf8">Capital</span>
-    <span style="--c:#f59e0b">Money House</span>
+    <span style="--c:#a78bfa"><img class="avatar" src="storm.jpg" alt="">Storm</span>
+    <span style="--c:#38bdf8"><img class="avatar" src="capital.jpg" alt="">Capital</span>
+    <span style="--c:#f59e0b"><img class="avatar" src="moneyhouse.jpg" alt="">Money House</span>
   </div>
   <div id="chart"></div>
 </div>
 <table>
-  <thead><tr><th>Giorno</th><th>Storm</th><th>Capital</th><th>Money House</th><th>Totale reale</th></tr></thead>
+  <thead><tr><th>Giorno</th><th><img class="avatar" src="storm.jpg" alt="">Storm</th><th><img class="avatar" src="capital.jpg" alt="">Capital</th><th><img class="avatar" src="moneyhouse.jpg" alt="">Money House</th><th>Totale reale</th></tr></thead>
   <tbody id="rows"></tbody>
 </table>
 <p class="note">Pips netti giornalieri delle operazioni chiuse, copiate su conto demo MT5 (lotto 0.01). Dal 22 dicembre 2026 Storm è stata messa in simulazione date le sue prestazioni negative con la copia automatica delle sue operazioni (non viene messa in dubbio l'efficacia della sala, ma si dimostra che seguirla richiede esperienza e non è da copiare e incollare meccanicamente): i suoi pips simulati sono mostrati separatamente e non rientrano nel totale reale. La giornata in corso è parziale e si aggiorna a ogni chiusura. I giorni 16–20 dicembre sono la fase di learning del copier: il totale ufficiale conta dal 21 dicembre.</p>
@@ -90,10 +91,10 @@ function render(data) {
 
   const cards = [
     ["Oggi (parziale)", dayTotal(today), ""],
-    ["LTD Capital", sum(official, "capital"), "ufficiale dal 21 dic"],
-    ["LTD Money House", sum(official, "moneyHouse"), "ufficiale dal 21 dic"],
-    ["LTD Storm (reale)", sum(official, "stormReal"), "ufficiale dal 21 dic"],
-    ["LTD Storm (sim)", sum(days, "stormSim"), "fuori dal totale reale"],
+    ["<img class=\"avatar\" src=\"capital.jpg\" alt=\"\">LTD Capital", sum(official, "capital"), "ufficiale dal 21 dic"],
+    ["<img class=\"avatar\" src=\"moneyhouse.jpg\" alt=\"\">LTD Money House", sum(official, "moneyHouse"), "ufficiale dal 21 dic"],
+    ["<img class=\"avatar\" src=\"storm.jpg\" alt=\"\">LTD Storm (reale)", sum(official, "stormReal"), "ufficiale dal 21 dic"],
+    ["<img class=\"avatar\" src=\"storm.jpg\" alt=\"\">LTD Storm (sim)", sum(days, "stormSim"), "fuori dal totale reale"],
   ];
   document.getElementById("cards").innerHTML = cards.map(([l, v, det]) =>
     `<div class="card"><div class="label">${l}</div><div class="value ${cls(v)}">${fmt(v)}</div>${det ? `<div class="detail">${det}</div>` : ""}</div>`).join("");
