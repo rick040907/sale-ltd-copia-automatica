@@ -75,16 +75,31 @@
   <p class="note" id="eur-note">Calcolo: pips × valore pip oro (0,10 $ a lotto 0,01) convertito in euro.</p>
 </aside>
 </div>
-<button id="training-btn" style="background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:12px 18px;font-size:.95rem;font-weight:600;cursor:pointer;margin-bottom:12px">
-  <img class="avatar" src="storm.jpg" alt="">Training e ottimizzazione: come stiamo migliorando le sale
-</button>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+  <button class="toggle-btn" data-target="training" style="background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:12px 18px;font-size:.95rem;font-weight:600;cursor:pointer">
+    <img class="avatar" src="storm.jpg" alt="">Training Storm
+  </button>
+  <button class="toggle-btn" data-target="opt-capital" style="background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:12px 18px;font-size:.95rem;font-weight:600;cursor:pointer">
+    <img class="avatar" src="capital.jpg" alt="">Test ottimizzazione Capital
+  </button>
+  <button class="toggle-btn" data-target="opt-moneyhouse" style="background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:12px 18px;font-size:.95rem;font-weight:600;cursor:pointer">
+    <img class="avatar" src="moneyhouse.jpg" alt="">Test ottimizzazione Money House
+  </button>
+</div>
 <section id="training" hidden style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px">
   <h2 style="font-size:1.1rem;margin-bottom:8px">Training Storm</h2>
   <p class="note" style="margin:0 0 12px">Storm è in simulazione: nessun ordine reale. Stiamo testando in parallelo tre modi di gestire i suoi segnali (libri virtuali V0, V1, V2) per capire quale li rende profittevoli. L'analisi dei primi trade ha mostrato che le perdite vengono da pochi stop loss pieni molto lontani dal prezzo di ingresso e dal profitto che torna indietro senza essere incassato. Giudizio dopo 30–40 trade: Storm tornerà reale solo se una variante dimostra expectancy positiva.</p>
   <div id="training-books"></div>
-  <h2 style="font-size:1.1rem;margin:18px 0 8px">Ottimizzazione Capital e Money House</h2>
-  <p class="note" style="margin:0 0 12px">Test di ottimizzazione in parallelo (virtuale) anche per Capital e Money House: banking a +20 pips (chiusura di 2 gambe, runner a breakeven) e breakeven anticipato, senza aspettare la dichiarazione della sala che spesso arriva dopo il ritracciamento. I trade reali restano copia fedele delle sale, così i risultati reali restano attribuibili alle sale; il test mostra solo quanto la gestione ottimizzata avrebbe aggiunto o tolto.</p>
-  <div id="optimization-books"></div>
+</section>
+<section id="opt-capital" hidden style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px">
+  <h2 style="font-size:1.1rem;margin-bottom:8px"><img class="avatar" src="capital.jpg" alt="">Test ottimizzazione Capital</h2>
+  <p class="note" style="margin:0 0 12px">Test virtuale in parallelo: banking a +20 pips (chiusura di 2 gambe, runner a breakeven) e breakeven anticipato a +30 pips, senza aspettare la dichiarazione della sala. I trade reali Capital restano copia fedele della sala; il test mostra solo quanto la gestione ottimizzata avrebbe aggiunto o tolto.</p>
+  <div id="opt-capital-books"></div>
+</section>
+<section id="opt-moneyhouse" hidden style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px">
+  <h2 style="font-size:1.1rem;margin-bottom:8px"><img class="avatar" src="moneyhouse.jpg" alt="">Test ottimizzazione Money House</h2>
+  <p class="note" style="margin:0 0 12px">Test virtuale in parallelo: banking a +20 pips (chiusura di 2 gambe, runner a breakeven) e breakeven anticipato a +30 pips, senza aspettare la dichiarazione della sala che spesso arriva dopo il ritracciamento. I trade reali Money House restano copia fedele della sala; il test mostra solo quanto la gestione ottimizzata avrebbe aggiunto o tolto.</p>
+  <div id="opt-moneyhouse-books"></div>
 </section>
 <p class="note">Pips netti giornalieri delle operazioni chiuse, copiate su conto demo MT5 (lotto 0.01). Dal 22 dicembre 2026 Storm è stata messa in simulazione date le sue prestazioni negative con la copia automatica delle sue operazioni (non viene messa in dubbio l'efficacia della sala, ma si dimostra che seguirla richiede esperienza e non è da copiare e incollare meccanicamente): i suoi pips simulati sono mostrati separatamente e non rientrano nel totale reale. La giornata in corso è parziale e si aggiorna a ogni chiusura. I giorni 16–20 dicembre sono la fase di learning del copier: il totale ufficiale conta dal 21 dicembre.</p>
 <script>
@@ -220,10 +235,15 @@ function renderEur(data) {
     `Calcolo: pips × valore pip oro (0,10 $ a lotto 0,01, scalato sul lottaggio scelto) ÷ cambio EUR/USD ${eurUsd.toFixed(4)}. Valori indicativi, al netto di spread e commissioni già inclusi nei pips.`;
 }
 document.getElementById("lot").addEventListener("input", () => { if (lastData) renderEur(lastData); });
-document.getElementById("training-btn").addEventListener("click", () => {
-  const s = document.getElementById("training");
-  s.hidden = !s.hidden;
-  if (!s.hidden) s.scrollIntoView({behavior: "smooth", block: "start"});
+document.querySelectorAll(".toggle-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const s = document.getElementById(btn.dataset.target);
+    const open = s.hidden;
+    ["training", "opt-capital", "opt-moneyhouse"].forEach(id => {
+      document.getElementById(id).hidden = !(open && id === btn.dataset.target);
+    });
+    if (open) s.scrollIntoView({behavior: "smooth", block: "start"});
+  });
 });
 
 function renderBooks(books) {
@@ -240,7 +260,12 @@ function renderBooks(books) {
 
 function renderTraining(data) {
   if (data.stormTraining) document.getElementById("training-books").innerHTML = renderBooks(data.stormTraining.books);
-  if (data.optimization) document.getElementById("optimization-books").innerHTML = renderBooks(data.optimization.books);
+  if (data.optimization) {
+    const cap = data.optimization.books.filter(b => b.id === "Capital");
+    const mh = data.optimization.books.filter(b => b.id === "Money House");
+    document.getElementById("opt-capital-books").innerHTML = renderBooks(cap);
+    document.getElementById("opt-moneyhouse-books").innerHTML = renderBooks(mh);
+  }
 }
 
 load();
