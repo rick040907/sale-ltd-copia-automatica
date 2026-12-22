@@ -10,20 +10,29 @@
   body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px;max-width:960px;margin:0 auto}
   h1{font-size:1.4rem;margin-bottom:4px}
   .sub{color:var(--muted);font-size:.85rem;margin-bottom:16px}
+  .headline{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:12px;text-align:center}
+  .headline .label{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}
+  .headline .value{font-size:2.6rem;font-weight:800;margin:6px 0 2px}
+  .headline .detail{color:var(--muted);font-size:.85rem}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
   .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
   .card .label{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
   .card .value{font-size:1.5rem;font-weight:700;margin-top:4px}
+  .card .detail{color:var(--muted);font-size:.78rem;margin-top:2px}
   .pos{color:var(--pos)} .neg{color:var(--neg)} .zero{color:var(--muted)}
   table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;font-size:.92rem}
   th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--border)}
   th:first-child,td:first-child{text-align:left}
   th{color:var(--muted);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
   tr.partial td{background:rgba(245,158,11,.08)}
+  tr.learning td{opacity:.55}
+  tr.divider td{background:rgba(148,163,184,.10);color:var(--muted);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;text-align:left;padding:6px 12px}
   .badge{color:var(--accent);font-size:.72rem;font-weight:700}
+  .badge-learning{color:var(--muted)}
   .chart{display:flex;align-items:flex-end;gap:6px;height:140px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:16px;overflow-x:auto}
   .bar-wrap{flex:1;min-width:34px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
   .bar{width:70%;border-radius:4px 4px 0 0;min-height:2px}
+  .bar.learning{opacity:.35}
   .bar-label{color:var(--muted);font-size:.68rem;margin-top:6px;white-space:nowrap}
   .note{color:var(--muted);font-size:.8rem;margin-top:12px;line-height:1.5}
 </style>
@@ -31,24 +40,26 @@
 <body>
 <h1>Dashboard Pips Sale LTD</h1>
 <div class="sub" id="updated">Caricamento…</div>
+<div class="headline" id="headline"></div>
 <div class="grid" id="cards"></div>
 <div class="chart" id="chart"></div>
 <table>
   <thead><tr><th>Giorno</th><th>Storm</th><th>Capital</th><th>Money House</th><th>Totale reale</th></tr></thead>
   <tbody id="rows"></tbody>
 </table>
-<p class="note">Pips netti giornalieri delle operazioni chiuse, copiate su conto demo MT5 (lotto 0.01). Dal 22 dicembre 2026 Storm è simulata: i suoi pips sono mostrati separatamente e non rientrano nel totale reale. La giornata in corso è parziale e si aggiorna a ogni chiusura. I giorni 16–20 dicembre sono la fase di learning del copier: il totale ufficiale conta dal 21 dicembre.</p>
+<p class="note">Pips netti giornalieri delle operazioni chiuse, copiate su conto demo MT5 (lotto 0.01). Dal 22 dicembre 2026 Storm è stata messa in simulazione date le sue prestazioni negative con la copia automatica delle sue operazioni (non viene messa in dubbio l'efficacia della sala, ma si dimostra che seguirla richiede esperienza e non è da copiare e incollare meccanicamente): i suoi pips simulati sono mostrati separatamente e non rientrano nel totale reale. La giornata in corso è parziale e si aggiorna a ogni chiusura. I giorni 16–20 dicembre sono la fase di learning del copier: il totale ufficiale conta dal 21 dicembre.</p>
 <script>
+const LEARNING_UNTIL = "2026-12-20";
 const fmt = v => v === null || v === undefined ? "—" :
   (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1).replace(".", ",");
 const cls = v => v === null || v === undefined || v === 0 ? "zero" : v > 0 ? "pos" : "neg";
 const dayLabel = d => new Date(d + "T12:00:00").toLocaleDateString("it-IT", {day:"numeric", month:"short"});
+const dayTotal = d => (d.stormReal || 0) + (d.capital || 0) + (d.moneyHouse || 0);
 
 async function load() {
   try {
     const r = await fetch("data.json?t=" + Date.now(), {cache: "no-store"});
-    const data = await r.json();
-    render(data);
+    render(await r.json());
   } catch (e) {
     document.getElementById("updated").textContent = "Dati non raggiungibili, riprovo…";
   }
@@ -56,52 +67,57 @@ async function load() {
 
 function render(data) {
   const days = data.days;
-  const sum = k => days.reduce((a, d) => a + (d[k] || 0), 0);
-  const stormReal = sum("stormReal"), stormSim = sum("stormSim");
-  const capital = sum("capital"), mh = sum("moneyHouse");
-  const total = stormReal + capital + mh;
+  const official = days.filter(d => d.date > LEARNING_UNTIL);
+  const learning = days.filter(d => d.date <= LEARNING_UNTIL);
+  const sum = (arr, k) => arr.reduce((a, d) => a + (d[k] || 0), 0);
+  const officialTotal = sum(official, "stormReal") + sum(official, "capital") + sum(official, "moneyHouse");
+  const learningTotal = sum(learning, "stormReal") + sum(learning, "capital") + sum(learning, "moneyHouse");
+  const total = officialTotal + learningTotal;
   const today = days[days.length - 1];
-  const todayTotal = (today.stormReal || 0) + (today.capital || 0) + (today.moneyHouse || 0);
 
   document.getElementById("updated").textContent =
     "Ultimo aggiornamento: " + new Date(data.updatedAt).toLocaleString("it-IT");
 
-  const LEARNING_UNTIL = "2026-12-20";
-  const official = days.filter(d => d.date > LEARNING_UNTIL);
-  const sumO = k => official.reduce((a, d) => a + (d[k] || 0), 0);
-  const officialTotal = sumO("stormReal") + sumO("capital") + sumO("moneyHouse");
-  const cards = [
-    ["Totale ufficiale (dal 21 dic)", officialTotal],
-    ["Totale reale con learning", total],
-    ["Oggi (parziale)", todayTotal],
-    ["LTD Capital", capital],
-    ["LTD Money House", mh],
-    ["LTD Storm (reale)", stormReal],
-    ["LTD Storm (sim)", stormSim],
-  ];
-  document.getElementById("cards").innerHTML = cards.map(([l, v]) =>
-    `<div class="card"><div class="label">${l}</div><div class="value ${cls(v)}">${fmt(v)}</div></div>`).join("");
+  document.getElementById("headline").innerHTML =
+    `<div class="label">Totale ufficiale dal 21 dicembre</div>
+     <div class="value ${cls(officialTotal)}">${fmt(officialTotal)} <span style="font-size:1rem">pips</span></div>
+     <div class="detail">Totale con learning ${fmt(total)} · fase learning ${fmt(learningTotal)}</div>`;
 
-  const max = Math.max(...days.map(d => Math.abs((d.stormReal || 0) + (d.capital || 0) + (d.moneyHouse || 0))), 1);
+  const cards = [
+    ["Oggi (parziale)", dayTotal(today), ""],
+    ["LTD Capital", sum(official, "capital"), "ufficiale dal 21 dic"],
+    ["LTD Money House", sum(official, "moneyHouse"), "ufficiale dal 21 dic"],
+    ["LTD Storm (reale)", sum(official, "stormReal"), "ufficiale dal 21 dic"],
+    ["LTD Storm (sim)", sum(days, "stormSim"), "fuori dal totale reale"],
+  ];
+  document.getElementById("cards").innerHTML = cards.map(([l, v, det]) =>
+    `<div class="card"><div class="label">${l}</div><div class="value ${cls(v)}">${fmt(v)}</div>${det ? `<div class="detail">${det}</div>` : ""}</div>`).join("");
+
+  const max = Math.max(...days.map(d => Math.abs(dayTotal(d))), 1);
   document.getElementById("chart").innerHTML = days.map(d => {
-    const t = (d.stormReal || 0) + (d.capital || 0) + (d.moneyHouse || 0);
+    const t = dayTotal(d);
     const h = Math.max(Math.abs(t) / max * 100, 2);
     const c = t >= 0 ? "var(--pos)" : "var(--neg)";
-    return `<div class="bar-wrap" title="${dayLabel(d.date)}: ${fmt(t)} pips"><div class="bar" style="height:${h}%;background:${c}"></div><div class="bar-label">${dayLabel(d.date)}</div></div>`;
+    const learn = d.date <= LEARNING_UNTIL ? " learning" : "";
+    return `<div class="bar-wrap" title="${dayLabel(d.date)}: ${fmt(t)} pips"><div class="bar${learn}" style="height:${h}%;background:${c}"></div><div class="bar-label">${dayLabel(d.date)}</div></div>`;
   }).join("");
 
-  document.getElementById("rows").innerHTML = [...days].reverse().map(d => {
-    const t = (d.stormReal || 0) + (d.capital || 0) + (d.moneyHouse || 0);
+  const row = d => {
     const storm = d.stormSim !== null && d.stormSim !== undefined
       ? `<span class="${cls(d.stormSim)}">${fmt(d.stormSim)}</span> <span class="badge">SIM</span>`
       : `<span class="${cls(d.stormReal)}">${fmt(d.stormReal)}</span>`;
-    return `<tr class="${d.partial ? "partial" : ""}">
-      <td>${dayLabel(d.date)}${d.partial ? ' <span class="badge">IN CORSO</span>' : ""}${d.date <= "2026-12-20" ? ' <span class="badge">LEARNING</span>' : ""}</td>
+    const learn = d.date <= LEARNING_UNTIL;
+    return `<tr class="${d.partial ? "partial" : ""}${learn ? " learning" : ""}">
+      <td>${dayLabel(d.date)}${d.partial ? ' <span class="badge">IN CORSO</span>' : ""}${learn ? ' <span class="badge badge-learning">LEARNING</span>' : ""}</td>
       <td>${storm}</td>
       <td class="${cls(d.capital)}">${fmt(d.capital)}</td>
       <td class="${cls(d.moneyHouse)}">${fmt(d.moneyHouse)}</td>
-      <td class="${cls(t)}"><strong>${fmt(t)}</strong></td></tr>`;
-  }).join("");
+      <td class="${cls(dayTotal(d))}"><strong>${fmt(dayTotal(d))}</strong></td></tr>`;
+  };
+  document.getElementById("rows").innerHTML =
+    [...official].reverse().map(row).join("") +
+    `<tr class="divider"><td colspan="5">Fase learning · 16–20 dicembre</td></tr>` +
+    [...learning].reverse().map(row).join("");
 }
 
 load();
