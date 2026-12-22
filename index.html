@@ -59,6 +59,10 @@
     <span style="--c:#a78bfa"><img class="avatar" src="storm.jpg" alt="">Storm <span class="badge">SIM dal 22 dic, barre tratteggiate</span></span>
     <span style="--c:#38bdf8"><img class="avatar" src="capital.jpg" alt="">Capital</span>
     <span style="--c:#f59e0b"><img class="avatar" src="moneyhouse.jpg" alt="">Money House</span>
+    <span style="--c:#c4b5fd">Storm V1 banking</span>
+    <span style="--c:#7c3aed">Storm V2 filtro</span>
+    <span style="--c:#0284c7">Capital test</span>
+    <span style="--c:#b45309">Money House test</span>
   </div>
   <div id="chart"></div>
 </div>
@@ -158,7 +162,8 @@ function render(data) {
     ["Capital", "#38bdf8", d => d.capital],
     ["Money House", "#f59e0b", d => d.moneyHouse],
   ];
-  const vals = days.flatMap(d => series.map(([, , get]) => get(d) || 0));
+  const vals = days.flatMap(d => series.map(([, , get]) => get(d) || 0))
+    .concat(Object.values(data.booksByDay || {}).flatMap(o => Object.values(o)));
   const maxV = Math.max(...vals, 1), minV = Math.min(...vals, -1);
   const W = Math.max(days.length * 64, 320), H = 190, padT = 8, padB = 22;
   const plotH = H - padT - padB;
@@ -181,6 +186,23 @@ function render(data) {
       const fill = isSim ? "url(#simHatch)" : color;
       const stroke = isSim ? ` stroke="#a78bfa" stroke-width="1" stroke-dasharray="3 2"` : "";
       svg += `<rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${barW}" height="${height.toFixed(1)}" rx="2" fill="${fill}"${stroke} opacity="${opacity}"><title>${dayLabel(d.date)} ${name}${isSim ? " (simulazione)" : ""}: ${fmt(v)} pips</title></rect>`;
+      // Barre sottili dei libri virtuali, dentro/oltre la barra della sala,
+      // colore simile ma distinto per tipo di training/test.
+      const overlays = {
+        "Storm": [["Storm V1 banking", "#c4b5fd", "stormV1", -0.22],
+                  ["Storm V2 filtro rischio", "#7c3aed", "stormV2", 0.22]],
+        "Capital": [["Capital test ottimizzazione", "#0284c7", "capitalOpt", 0]],
+        "Money House": [["Money House test ottimizzazione", "#b45309", "moneyHouseOpt", 0]],
+      }[name] || [];
+      const bd = (data.booksByDay || {})[d.date] || {};
+      overlays.forEach(([label, ocolor, key, shift]) => {
+        const ov = bd[key];
+        if (ov === null || ov === undefined) return;
+        const ow = Math.max(barW * 0.36, 3);
+        const ox = x + barW / 2 - ow / 2 + shift * barW;
+        const otop = Math.min(y(ov), y(0)), oheight = Math.max(Math.abs(y(ov) - y(0)), 2);
+        svg += `<rect x="${ox.toFixed(1)}" y="${otop.toFixed(1)}" width="${ow.toFixed(1)}" height="${oheight.toFixed(1)}" rx="1" fill="${ocolor}" stroke="#fff" stroke-width="0.6" opacity="${opacity}"><title>${dayLabel(d.date)} ${label}: ${fmt(ov)} pips</title></rect>`;
+      });
     });
     svg += `<text x="${cx}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--muted)">${dayLabel(d.date)}</text>`;
   });
