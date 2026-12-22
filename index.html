@@ -56,7 +56,7 @@
 <div class="grid" id="cards"></div>
 <div class="chart">
   <div class="legend">
-    <span style="--c:#a78bfa"><img class="avatar" src="storm.jpg" alt="">Storm</span>
+    <span style="--c:#a78bfa"><img class="avatar" src="storm.jpg" alt="">Storm <span class="badge">SIM dal 22 dic, barre tratteggiate</span></span>
     <span style="--c:#38bdf8"><img class="avatar" src="capital.jpg" alt="">Capital</span>
     <span style="--c:#f59e0b"><img class="avatar" src="moneyhouse.jpg" alt="">Money House</span>
   </div>
@@ -137,7 +137,10 @@ function render(data) {
   const plotH = H - padT - padB;
   const y = v => padT + (maxV - v) / (maxV - minV) * plotH;
   const groupW = W / days.length, barW = Math.min(groupW / 4, 14);
-  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Grafico pips giornalieri per sala">`;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Grafico pips giornalieri per sala">`
+    + `<defs><pattern id="simHatch" width="5" height="5" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">`
+    + `<rect width="5" height="5" fill="#a78bfa" fill-opacity="0.35"/>`
+    + `<line x1="0" y1="0" x2="0" y2="5" stroke="#a78bfa" stroke-width="2"/></pattern></defs>`;
   svg += `<line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--border)" stroke-width="1"/>`;
   days.forEach((d, i) => {
     const cx = groupW * i + groupW / 2;
@@ -147,7 +150,10 @@ function render(data) {
       if (v === null || v === undefined) return;
       const x = cx + (j - 1) * (barW + 2) - barW / 2;
       const top = Math.min(y(v), y(0)), height = Math.max(Math.abs(y(v) - y(0)), 2);
-      svg += `<rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${barW}" height="${height.toFixed(1)}" rx="2" fill="${color}" opacity="${opacity}"><title>${dayLabel(d.date)} ${name}: ${fmt(v)} pips</title></rect>`;
+      const isSim = name === "Storm" && d.stormSim !== null && d.stormSim !== undefined;
+      const fill = isSim ? "url(#simHatch)" : color;
+      const stroke = isSim ? ` stroke="#a78bfa" stroke-width="1" stroke-dasharray="3 2"` : "";
+      svg += `<rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${barW}" height="${height.toFixed(1)}" rx="2" fill="${fill}"${stroke} opacity="${opacity}"><title>${dayLabel(d.date)} ${name}${isSim ? " (simulazione)" : ""}: ${fmt(v)} pips</title></rect>`;
     });
     svg += `<text x="${cx}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--muted)">${dayLabel(d.date)}</text>`;
   });
