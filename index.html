@@ -7,7 +7,18 @@
 <style>
   :root{--bg:#0e1116;--card:#171c24;--text:#e8ecf1;--muted:#94a3b8;--pos:#22c55e;--neg:#ef4444;--accent:#f59e0b;--border:#232b36}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px;max-width:960px;margin:0 auto}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px;max-width:1240px;margin:0 auto}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+  @media (max-width:900px){.layout{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;position:sticky;top:16px}
+  @media (max-width:900px){.panel{position:static}}
+  .panel h2{font-size:1rem;margin-bottom:10px}
+  .panel label{color:var(--muted);font-size:.8rem;display:block;margin-bottom:6px}
+  .panel input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px;font-size:1.05rem;margin-bottom:14px}
+  .panel .row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:.92rem}
+  .panel .row:last-of-type{border-bottom:none}
+  .panel .row b{font-variant-numeric:tabular-nums}
+  .panel .note{margin-top:10px}
   h1{font-size:1.4rem;margin-bottom:4px}
   .sub{color:var(--muted);font-size:.85rem;margin-bottom:16px}
   .headline{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:12px;text-align:center}
@@ -39,6 +50,8 @@
 <body>
 <h1>Dashboard Pips Sale LTD</h1>
 <div class="sub" id="updated">Caricamento…</div>
+<div class="layout">
+<div>
 <div class="headline" id="headline"></div>
 <div class="grid" id="cards"></div>
 <div class="chart">
@@ -53,6 +66,15 @@
   <thead><tr><th>Giorno</th><th><img class="avatar" src="storm.jpg" alt="">Storm</th><th><img class="avatar" src="capital.jpg" alt="">Capital</th><th><img class="avatar" src="moneyhouse.jpg" alt="">Money House</th><th>Totale reale</th></tr></thead>
   <tbody id="rows"></tbody>
 </table>
+</div>
+<aside class="panel">
+  <h2>Guadagni in euro</h2>
+  <label for="lot">Lottaggio per operazione</label>
+  <input id="lot" type="number" step="0.01" min="0.01" value="0.01" inputmode="decimal">
+  <div id="eur-rows"></div>
+  <p class="note" id="eur-note">Calcolo: pips × valore pip oro (0,10 $ a lotto 0,01) convertito in euro.</p>
+</aside>
+</div>
 <p class="note">Pips netti giornalieri delle operazioni chiuse, copiate su conto demo MT5 (lotto 0.01). Dal 22 dicembre 2026 Storm è stata messa in simulazione date le sue prestazioni negative con la copia automatica delle sue operazioni (non viene messa in dubbio l'efficacia della sala, ma si dimostra che seguirla richiede esperienza e non è da copiare e incollare meccanicamente): i suoi pips simulati sono mostrati separatamente e non rientrano nel totale reale. La giornata in corso è parziale e si aggiorna a ogni chiusura. I giorni 16–20 dicembre sono la fase di learning del copier: il totale ufficiale conta dal 21 dicembre.</p>
 <script>
 const LEARNING_UNTIL = "2026-12-20";
@@ -72,6 +94,8 @@ async function load() {
 }
 
 function render(data) {
+  lastData = data;
+  renderEur(data);
   const days = data.days;
   const official = days.filter(d => d.date > LEARNING_UNTIL);
   const learning = days.filter(d => d.date <= LEARNING_UNTIL);
@@ -147,6 +171,37 @@ function render(data) {
     `<tr class="divider"><td colspan="5">Fase learning · 16–20 dicembre</td></tr>` +
     [...learning].reverse().map(row).join("");
 }
+
+let lastData = null, eurUsd = 1.07;
+fetch("https://api.frankfurter.app/latest?from=EUR&to=USD")
+  .then(r => r.json())
+  .then(j => { if (j.rates && j.rates.USD) { eurUsd = j.rates.USD; if (lastData) renderEur(lastData); } })
+  .catch(() => {});
+
+function renderEur(data) {
+  const days = data.days;
+  const official = days.filter(d => d.date > LEARNING_UNTIL);
+  const learning = days.filter(d => d.date <= LEARNING_UNTIL);
+  const sum = (arr, k) => arr.reduce((a, d) => a + (d[k] || 0), 0);
+  const lot = parseFloat(document.getElementById("lot").value) || 0.01;
+  const eur = pips => pips * (lot / 0.01) * 0.10 / eurUsd;
+  const fmtEur = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toLocaleString("it-IT", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " €";
+  const today = days[days.length - 1];
+  const rows = [
+    ["Totale ufficiale (dal 21 dic)", eur(sum(official, "stormReal") + sum(official, "capital") + sum(official, "moneyHouse"))],
+    ["Oggi (parziale)", eur(dayTotal(today))],
+    ["LTD Capital", eur(sum(official, "capital"))],
+    ["LTD Money House", eur(sum(official, "moneyHouse"))],
+    ["LTD Storm (reale)", eur(sum(official, "stormReal"))],
+    ["LTD Storm (sim)", eur(sum(days, "stormSim"))],
+    ["Fase learning", eur(sum(learning, "stormReal") + sum(learning, "capital") + sum(learning, "moneyHouse"))],
+  ];
+  document.getElementById("eur-rows").innerHTML = rows.map(([l, v]) =>
+    `<div class="row"><span>${l}</span><b class="${cls(v)}">${fmtEur(v)}</b></div>`).join("");
+  document.getElementById("eur-note").textContent =
+    `Calcolo: pips × valore pip oro (0,10 $ a lotto 0,01, scalato sul lottaggio scelto) ÷ cambio EUR/USD ${eurUsd.toFixed(4)}. Valori indicativi, al netto di spread e commissioni già inclusi nei pips.`;
+}
+document.getElementById("lot").addEventListener("input", () => { if (lastData) renderEur(lastData); });
 
 load();
 setInterval(load, 30000);
