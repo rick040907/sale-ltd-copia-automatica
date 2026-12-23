@@ -61,7 +61,9 @@
     <span style="--c:#f59e0b"><img class="avatar" src="moneyhouse.jpg" alt="">Money House</span>
     <span style="--c:#c4b5fd">Storm V1 banking</span>
     <span style="--c:#7c3aed">Storm V2 filtro</span>
+    <span style="--c:#7dd3fc">Capital 1 gamba</span>
     <span style="--c:#0284c7">Capital test</span>
+    <span style="--c:#075985">Capital filtro rischio</span>
     <span style="--c:#b45309">Money House test</span>
     <span style="--c:#fbbf24">MH 1 gamba</span>
     <span style="--c:#92400e">MH filtro rischio</span>
@@ -99,7 +101,7 @@
 </section>
 <section id="opt-capital" hidden style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px">
   <h2 style="font-size:1.1rem;margin-bottom:8px"><img class="avatar" src="capital.jpg" alt="">Test ottimizzazione Capital</h2>
-  <p class="note" style="margin:0 0 12px">Test virtuale in parallelo: banking a +20 pips (chiusura di 2 gambe, runner a breakeven) e breakeven anticipato a +30 pips, senza aspettare la dichiarazione della sala. I trade reali Capital restano copia fedele della sala; il test mostra solo quanto la gestione ottimizzata avrebbe aggiunto o tolto.</p>
+  <p class="note" style="margin:0 0 12px">Tre test virtuali in parallelo: banking a +20 pips (chiusura di 2 gambe, runner a breakeven) con breakeven anticipato a +30 pips; 1 sola gamba TP1; filtro rischio (salta gli high risk, 1 gamba se SL oltre 80 pips). I trade reali Capital restano copia fedele della sala; i test mostrano solo quanto ogni variante avrebbe aggiunto o tolto.</p>
   <div id="opt-capital-books"></div>
 </section>
 <section id="opt-moneyhouse" hidden style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px">
@@ -193,7 +195,9 @@ function render(data) {
       const overlays = {
         "Storm": [["Storm V1 banking", "#c4b5fd", "stormV1", -0.22],
                   ["Storm V2 filtro rischio", "#7c3aed", "stormV2", 0.22]],
-        "Capital": [["Capital test ottimizzazione", "#0284c7", "capitalOpt", 0]],
+        "Capital": [["Capital 1 gamba", "#7dd3fc", "capital1", -0.30],
+                    ["Capital test ottimizzazione", "#0284c7", "capitalOpt", 0],
+                    ["Capital filtro rischio", "#075985", "capitalFilt", 0.30]],
         "Money House": [["MH 1 gamba", "#fbbf24", "moneyHouse1", -0.30],
                         ["Money House test ottimizzazione", "#b45309", "moneyHouseOpt", 0],
                         ["MH filtro rischio", "#92400e", "moneyHouseFilt", 0.30]],
@@ -287,7 +291,7 @@ function renderBooks(books) {
 function renderTraining(data) {
   if (data.stormTraining) document.getElementById("training-books").innerHTML = renderBooks(data.stormTraining.books);
   if (data.optimization) {
-    const cap = data.optimization.books.filter(b => b.id === "Capital");
+    const cap = data.optimization.books.filter(b => b.id.startsWith("Capital"));
     const mh = data.optimization.books.filter(b => b.id.startsWith("Money House"));
     document.getElementById("opt-capital-books").innerHTML = renderBooks(cap);
     document.getElementById("opt-moneyhouse-books").innerHTML = renderBooks(mh);
