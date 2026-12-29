@@ -45,11 +45,20 @@
   .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
   .avatar{width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:-6px;margin-right:6px}
   .note{color:var(--muted);font-size:.8rem;margin-top:12px;line-height:1.5}
+  .spread-switch{display:inline-flex;gap:4px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px;margin:0 0 16px}
+  .spread-switch button{border:0;border-radius:9px;padding:9px 16px;background:transparent;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
+  .spread-switch button.active{background:var(--accent);color:#111827}
+  .spread-note{color:var(--muted);font-size:.8rem;margin:-8px 0 16px}
 </style>
 </head>
 <body>
 <h1>Dashboard Pips Sale LTD</h1>
 <div class="sub" id="updated">Caricamento…</div>
+<div class="spread-switch" role="group" aria-label="Spread">
+  <button id="spread-demo" class="active" aria-pressed="true">Demo spread</button>
+  <button id="spread-real" aria-pressed="false">Real spread</button>
+</div>
+<p class="spread-note" id="spread-note">Valori ufficiali demo: spread XAUUSD 1,4 pips · BTCUSD 2,7 punti.</p>
 <div class="layout">
 <div>
 <div class="headline" id="headline"></div>
@@ -109,14 +118,16 @@
   <p class="note" style="margin:0 0 12px">Test virtuale in parallelo: banking a +20 pips (chiusura di 2 gambe, runner a breakeven) e breakeven anticipato a +30 pips, senza aspettare la dichiarazione della sala che spesso arriva dopo il ritracciamento. I trade reali Money House restano copia fedele della sala; il test mostra solo quanto la gestione ottimizzata avrebbe aggiunto o tolto.</p>
   <div id="opt-moneyhouse-books"></div>
 </section>
-<p class="note">Pips netti giornalieri delle operazioni chiuse, copiate su conto demo MT5 (lotto 0.01), raggruppati per giornata broker BullWaves-LIVE (UTC: cambio giornata alle 01:00 ora italiana), coerenti con la pagina History di MT5. Dal 22 dicembre 2026 Storm è stata messa in simulazione date le sue prestazioni negative con la copia automatica delle sue operazioni (non viene messa in dubbio l'efficacia della sala, ma si dimostra che seguirla richiede esperienza e non è da copiare e incollare meccanicamente): i suoi pips simulati sono mostrati separatamente e non rientrano nel totale reale. La giornata in corso è parziale e si aggiorna a ogni chiusura. I giorni 16–20 dicembre sono la fase di learning del copier: il totale ufficiale conta dal 21 dicembre.</p>
+<p class="note">Pips netti giornalieri delle operazioni chiuse, copiate su conto demo MT5 (lotto 0.01), raggruppati per giornata broker BullWaves-LIVE (UTC: cambio giornata alle 01:00 ora italiana), coerenti con la pagina History di MT5. Dal 22 dicembre 2026 Storm è stata messa in simulazione date le sue prestazioni negative con la copia automatica delle sue operazioni (non viene messa in dubbio l'efficacia della sala, ma si dimostra che seguirla richiede esperienza e non è da copiare e incollare meccanicamente): i suoi pips simulati sono mostrati separatamente e non rientrano nel totale reale. La giornata in corso è parziale e si aggiorna a ogni chiusura. I giorni 16–20 dicembre sono la fase di learning del copier: il totale ufficiale conta dal 21 dicembre. Lo switch Real spread mostra una stima degli stessi pips con spread reale XAUUSD 49 punti (4,9 pips) e BTCUSD 24,6 punti, sottraendo l'extra per ogni gamba chiusa; slippage reale ignoto, commissioni e swap invariati.</p>
 <script>
 const LEARNING_UNTIL = "2026-12-20";
 const fmt = v => v === null || v === undefined ? "—" :
   (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1).replace(".", ",");
 const cls = v => v === null || v === undefined || v === 0 ? "zero" : v > 0 ? "pos" : "neg";
 const dayLabel = d => new Date(d + "T12:00:00").toLocaleDateString("it-IT", {day:"numeric", month:"short"});
-const dayTotal = d => (d.stormReal || 0) + (d.capital || 0) + (d.moneyHouse || 0);
+let spreadMode = "demo";
+const val = (d, k) => spreadMode === "real" && d[k + "RealSpread"] !== undefined ? d[k + "RealSpread"] : d[k];
+const dayTotal = d => (val(d, "stormReal") || 0) + (val(d, "capital") || 0) + (val(d, "moneyHouse") || 0);
 
 async function load() {
   try {
@@ -134,7 +145,7 @@ function render(data) {
   const days = data.days;
   const official = days.filter(d => d.date > LEARNING_UNTIL);
   const learning = days.filter(d => d.date <= LEARNING_UNTIL);
-  const sum = (arr, k) => arr.reduce((a, d) => a + (d[k] || 0), 0);
+  const sum = (arr, k) => arr.reduce((a, d) => a + (val(d, k) || 0), 0);
   const officialTotal = sum(official, "stormReal") + sum(official, "capital") + sum(official, "moneyHouse");
   const learningTotal = sum(learning, "stormReal") + sum(learning, "capital") + sum(learning, "moneyHouse");
   const total = officialTotal + learningTotal;
@@ -144,7 +155,7 @@ function render(data) {
     "Ultimo aggiornamento: " + new Date(data.updatedAt).toLocaleString("it-IT");
 
   document.getElementById("headline").innerHTML =
-    `<div class="label">Totale ufficiale dal 21 dicembre</div>
+    `<div class="label">Totale ufficiale dal 21 dicembre · ${spreadMode === "real" ? "Real spread" : "Demo spread"}</div>
      <div class="value ${cls(officialTotal)}">${fmt(officialTotal)} <span style="font-size:1rem">pips</span></div>
      <div class="detail">Totale con learning ${fmt(total)} · fase learning ${fmt(learningTotal)}</div>`;
 
@@ -162,12 +173,13 @@ function render(data) {
   // una barra per sala per giorno, positivi sopra e negativi sotto lo zero,
   // giorni learning attenuati.
   const series = [
-    ["Storm", "#a78bfa", d => d.stormSim !== null && d.stormSim !== undefined ? d.stormSim : d.stormReal],
-    ["Capital", "#38bdf8", d => d.capital],
-    ["Money House", "#f59e0b", d => d.moneyHouse],
+    ["Storm", "#a78bfa", d => d.stormSim !== null && d.stormSim !== undefined ? val(d, "stormSim") : val(d, "stormReal")],
+    ["Capital", "#38bdf8", d => val(d, "capital")],
+    ["Money House", "#f59e0b", d => val(d, "moneyHouse")],
   ];
   const vals = days.flatMap(d => series.map(([, , get]) => get(d) || 0))
-    .concat(Object.values(data.booksByDay || {}).flatMap(o => Object.values(o)));
+    .concat(Object.values(data.booksByDay || {}).flatMap(o =>
+      Object.entries(o).filter(([k]) => spreadMode === "real" ? k.endsWith("RealSpread") : !k.endsWith("RealSpread")).map(([, v]) => v)));
   const maxV = Math.max(...vals, 1), minV = Math.min(...vals, -1);
   const W = Math.max(days.length * 64, 320), H = 190, padT = 8, padB = 22;
   const plotH = H - padT - padB;
@@ -204,7 +216,7 @@ function render(data) {
       }[name] || [];
       const bd = (data.booksByDay || {})[d.date] || {};
       overlays.forEach(([label, ocolor, key, shift]) => {
-        const ov = bd[key];
+        const ov = bd[spreadMode === "real" ? key + "RealSpread" : key];
         if (ov === null || ov === undefined) return;
         const ow = Math.max(barW * 0.36, 3);
         const ox = x + barW / 2 - ow / 2 + shift * barW;
@@ -218,15 +230,16 @@ function render(data) {
   document.getElementById("chart").innerHTML = svg;
 
   const row = d => {
+    const stormVal = d.stormSim !== null && d.stormSim !== undefined ? val(d, "stormSim") : val(d, "stormReal");
     const storm = d.stormSim !== null && d.stormSim !== undefined
-      ? `<span class="${cls(d.stormSim)}">${fmt(d.stormSim)}</span> <span class="badge">SIM</span>`
-      : `<span class="${cls(d.stormReal)}">${fmt(d.stormReal)}</span>`;
+      ? `<span class="${cls(stormVal)}">${fmt(stormVal)}</span> <span class="badge">SIM</span>`
+      : `<span class="${cls(stormVal)}">${fmt(stormVal)}</span>`;
     const learn = d.date <= LEARNING_UNTIL;
     return `<tr class="${d.partial ? "partial" : ""}${learn ? " learning" : ""}">
       <td>${dayLabel(d.date)}${d.partial ? ' <span class="badge">IN CORSO</span>' : ""}${learn ? ' <span class="badge badge-learning">LEARNING</span>' : ""}</td>
       <td>${storm}</td>
-      <td class="${cls(d.capital)}">${fmt(d.capital)}</td>
-      <td class="${cls(d.moneyHouse)}">${fmt(d.moneyHouse)}</td>
+      <td class="${cls(val(d, "capital"))}">${fmt(val(d, "capital"))}</td>
+      <td class="${cls(val(d, "moneyHouse"))}">${fmt(val(d, "moneyHouse"))}</td>
       <td class="${cls(dayTotal(d))}"><strong>${fmt(dayTotal(d))}</strong></td></tr>`;
   };
   document.getElementById("rows").innerHTML =
@@ -245,7 +258,7 @@ function renderEur(data) {
   const days = data.days;
   const official = days.filter(d => d.date > LEARNING_UNTIL);
   const learning = days.filter(d => d.date <= LEARNING_UNTIL);
-  const sum = (arr, k) => arr.reduce((a, d) => a + (d[k] || 0), 0);
+  const sum = (arr, k) => arr.reduce((a, d) => a + (val(d, k) || 0), 0);
   const lot = parseFloat(document.getElementById("lot").value) || 0.01;
   const eur = pips => pips * (lot / 0.01) * 0.10 / eurUsd;
   const fmtEur = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toLocaleString("it-IT", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " €";
@@ -262,7 +275,7 @@ function renderEur(data) {
   document.getElementById("eur-rows").innerHTML = rows.map(([l, v]) =>
     `<div class="row"><span>${l}</span><b class="${cls(v)}">${fmtEur(v)}</b></div>`).join("");
   document.getElementById("eur-note").textContent =
-    `Calcolo: pips × valore pip oro (0,10 $ a lotto 0,01, scalato sul lottaggio scelto) ÷ cambio EUR/USD ${eurUsd.toFixed(4)}. Valori indicativi, al netto di spread e commissioni già inclusi nei pips.`;
+    `Calcolo (${spreadMode === "real" ? "Real spread" : "Demo spread"}): pips × valore pip oro (0,10 $ a lotto 0,01, scalato sul lottaggio scelto) ÷ cambio EUR/USD ${eurUsd.toFixed(4)}. Valori indicativi.`;
 }
 document.getElementById("lot").addEventListener("input", () => { if (lastData) renderEur(lastData); });
 document.querySelectorAll(".toggle-btn").forEach(btn => {
@@ -277,15 +290,18 @@ document.querySelectorAll(".toggle-btn").forEach(btn => {
 });
 
 function renderBooks(books) {
-  return books.map(b =>
+  return books.map(b => {
+    const pips = spreadMode === "real" && b.pipsRealSpread !== undefined ? b.pipsRealSpread : b.pips;
+    const winrate = spreadMode === "real" && b.winrateRealSpread !== undefined ? b.winrateRealSpread : b.winrate;
+    return
     `<div style="border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px">
        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
          <strong>${b.id} · ${b.name}</strong>
-         <span class="${cls(b.pips)}"><strong>${fmt(b.pips)} pips</strong></span>
+         <span class="${cls(pips)}"><strong>${fmt(pips)} pips</strong></span>
        </div>
        <p class="note" style="margin:6px 0">${b.desc}</p>
-       <div class="note" style="margin:0">Trade: ${b.trades}${b.winrate !== null && b.winrate !== undefined ? " · Winrate: " + b.winrate.toFixed(0) + "%" : ""}${b.trades ? " · Media: " + fmt(b.pips / b.trades) + " pips/trade" : " · in raccolta dati"}</div>
-     </div>`).join("");
+       <div class="note" style="margin:0">Trade: ${b.trades}${winrate !== null && winrate !== undefined ? " · Winrate: " + winrate.toFixed(0) + "%" : ""}${b.trades ? " · Media: " + fmt(pips / b.trades) + " pips/trade" : " · in raccolta dati"}</div>
+     </div>`; }).join("");
 }
 
 function renderTraining(data) {
@@ -297,6 +313,20 @@ function renderTraining(data) {
     document.getElementById("opt-moneyhouse-books").innerHTML = renderBooks(mh);
   }
 }
+
+function setSpreadMode(mode) {
+  spreadMode = mode;
+  document.getElementById("spread-demo").classList.toggle("active", mode === "demo");
+  document.getElementById("spread-real").classList.toggle("active", mode === "real");
+  document.getElementById("spread-demo").setAttribute("aria-pressed", mode === "demo");
+  document.getElementById("spread-real").setAttribute("aria-pressed", mode === "real");
+  document.getElementById("spread-note").textContent = mode === "real"
+    ? "Stima con spread reale: XAUUSD 49 punti (4,9 pips) · BTCUSD 24,6 punti. Extra sottratto per ogni gamba chiusa; slippage reale ignoto, commissioni/swap invariati."
+    : "Valori ufficiali demo: spread XAUUSD 1,4 pips · BTCUSD 2,7 punti.";
+  if (lastData) render(lastData);
+}
+document.getElementById("spread-demo").addEventListener("click", () => setSpreadMode("demo"));
+document.getElementById("spread-real").addEventListener("click", () => setSpreadMode("real"));
 
 load();
 setInterval(load, 30000);
