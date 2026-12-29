@@ -118,9 +118,9 @@
   <p class="note" style="margin:0 0 12px">Test virtuale in parallelo: banking a +20 pips (chiusura di 2 gambe, runner a breakeven) e breakeven anticipato a +30 pips, senza aspettare la dichiarazione della sala che spesso arriva dopo il ritracciamento. I trade reali Money House restano copia fedele della sala; il test mostra solo quanto la gestione ottimizzata avrebbe aggiunto o tolto.</p>
   <div id="opt-moneyhouse-books"></div>
 </section>
-<p class="note">Pips netti giornalieri delle operazioni chiuse, copiate su conto demo MT5 (lotto 0.01), raggruppati per giornata broker BullWaves-LIVE (UTC: cambio giornata alle 01:00 ora italiana), coerenti con la pagina History di MT5. Dal 22 dicembre 2026 Storm è stata messa in simulazione date le sue prestazioni negative con la copia automatica delle sue operazioni (non viene messa in dubbio l'efficacia della sala, ma si dimostra che seguirla richiede esperienza e non è da copiare e incollare meccanicamente): i suoi pips simulati sono mostrati separatamente e non rientrano nel totale reale. La giornata in corso è parziale e si aggiorna a ogni chiusura. I giorni 16–20 dicembre sono la fase di learning del copier: il totale ufficiale conta dal 21 dicembre. Lo switch Real spread mostra una stima degli stessi pips con spread reale XAUUSD 49 punti (4,9 pips) e BTCUSD 24,6 punti, sottraendo l'extra per ogni gamba chiusa; slippage reale ignoto, commissioni e swap invariati.</p>
+<p class="note">Pips netti giornalieri delle operazioni chiuse, copiate su conto demo MT5 (lotto 0.01), raggruppati per giornata broker BullWaves-LIVE (UTC: cambio giornata alle 01:00 ora italiana), coerenti con la pagina History di MT5. Dal 22 dicembre 2026 Storm è stata messa in simulazione date le sue prestazioni negative con la copia automatica delle sue operazioni (non viene messa in dubbio l'efficacia della sala, ma si dimostra che seguirla richiede esperienza e non è da copiare e incollare meccanicamente): i suoi pips simulati sono mostrati separatamente e non rientrano nel totale reale. La giornata in corso è parziale e si aggiorna a ogni chiusura. I giorni 16–22 dicembre sono la fase di learning del copier e il totale ufficiale conta dal 23 dicembre: il 21–22 sono inclusi nel learning per l’introduzione delle operazioni spiegate Money House e per le modifiche strutturali a copier, Storm in simulazione e regole; i loro dati restano visibili qui sotto. Lo switch Real spread mostra una stima degli stessi pips con spread reale XAUUSD 49 punti (4,9 pips) e BTCUSD 24,6 punti, sottraendo l'extra per ogni gamba chiusa; slippage reale ignoto, commissioni e swap invariati.</p>
 <script>
-const LEARNING_UNTIL = "2026-12-20";
+const LEARNING_UNTIL = "2026-12-22";
 const fmt = v => v === null || v === undefined ? "—" :
   (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1).replace(".", ",");
 const cls = v => v === null || v === undefined || v === 0 ? "zero" : v > 0 ? "pos" : "neg";
@@ -155,15 +155,15 @@ function render(data) {
     "Ultimo aggiornamento: " + new Date(data.updatedAt).toLocaleString("it-IT");
 
   document.getElementById("headline").innerHTML =
-    `<div class="label">Totale ufficiale dal 21 dicembre · ${spreadMode === "real" ? "Real spread" : "Demo spread"}</div>
+    `<div class="label">Totale ufficiale dal 23 dicembre · ${spreadMode === "real" ? "Real spread" : "Demo spread"}</div>
      <div class="value ${cls(officialTotal)}">${fmt(officialTotal)} <span style="font-size:1rem">pips</span></div>
      <div class="detail">Totale con learning ${fmt(total)} · fase learning ${fmt(learningTotal)}</div>`;
 
   const cards = [
     ["Oggi (parziale)", dayTotal(today), ""],
-    ["<img class=\"avatar\" src=\"capital.jpg\" alt=\"\">LTD Capital", sum(official, "capital"), "ufficiale dal 21 dic"],
-    ["<img class=\"avatar\" src=\"moneyhouse.jpg\" alt=\"\">LTD Money House", sum(official, "moneyHouse"), "ufficiale dal 21 dic"],
-    ["<img class=\"avatar\" src=\"storm.jpg\" alt=\"\">LTD Storm (reale)", sum(official, "stormReal"), "ufficiale dal 21 dic"],
+    ["<img class=\"avatar\" src=\"capital.jpg\" alt=\"\">LTD Capital", sum(official, "capital"), "ufficiale dal 23 dic"],
+    ["<img class=\"avatar\" src=\"moneyhouse.jpg\" alt=\"\">LTD Money House", sum(official, "moneyHouse"), "ufficiale dal 23 dic"],
+    ["<img class=\"avatar\" src=\"storm.jpg\" alt=\"\">LTD Storm (reale)", sum(official, "stormReal"), "ufficiale dal 23 dic"],
     ["<img class=\"avatar\" src=\"storm.jpg\" alt=\"\">LTD Storm (sim)", sum(days, "stormSim"), "fuori dal totale reale"],
   ];
   document.getElementById("cards").innerHTML = cards.map(([l, v, det]) =>
@@ -244,7 +244,7 @@ function render(data) {
   };
   document.getElementById("rows").innerHTML =
     [...official].reverse().map(row).join("") +
-    `<tr class="divider"><td colspan="5">Fase learning · 16–20 dicembre</td></tr>` +
+    `<tr class="divider"><td colspan="5">Fase learning · 16–22 dicembre</td></tr>` +
     [...learning].reverse().map(row).join("");
 }
 
@@ -264,7 +264,7 @@ function renderEur(data) {
   const fmtEur = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toLocaleString("it-IT", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " €";
   const today = days[days.length - 1];
   const rows = [
-    ["Totale ufficiale (dal 21 dic)", eur(sum(official, "stormReal") + sum(official, "capital") + sum(official, "moneyHouse"))],
+    ["Totale ufficiale (dal 23 dic)", eur(sum(official, "stormReal") + sum(official, "capital") + sum(official, "moneyHouse"))],
     ["Oggi (parziale)", eur(dayTotal(today))],
     ["LTD Capital", eur(sum(official, "capital"))],
     ["LTD Money House", eur(sum(official, "moneyHouse"))],
