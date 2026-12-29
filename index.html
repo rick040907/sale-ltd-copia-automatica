@@ -103,19 +103,19 @@
     <img class="avatar" src="moneyhouse.jpg" alt="">Test ottimizzazione Money House
   </button>
 </div>
-<section id="training" hidden style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px">
-  <h2 style="font-size:1.1rem;margin-bottom:8px">Training Storm</h2>
-  <p class="note" style="margin:0 0 12px">Storm è in simulazione: nessun ordine reale. Stiamo testando in parallelo tre modi di gestire i suoi segnali (libri virtuali V0, V1, V2) per capire quale li rende profittevoli. L'analisi dei primi trade ha mostrato che le perdite vengono da pochi stop loss pieni molto lontani dal prezzo di ingresso e dal profitto che torna indietro senza essere incassato. Giudizio dopo 30–40 trade: Storm tornerà reale solo se una variante dimostra expectancy positiva.</p>
+<section id="training" style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px">
+  <h2 style="font-size:1.1rem;margin-bottom:8px">Training Storm — tutti i trade dal 16 dicembre</h2>
+  <p class="note" style="margin:0 0 12px">Storm è in simulazione: nessun ordine reale. Stiamo testando in parallelo tre modi di gestire i suoi segnali (libri virtuali V0, V1, V2) per capire quale li rende profittevoli. L'analisi dei primi trade ha mostrato che le perdite vengono da pochi stop loss pieni molto lontani dal prezzo di ingresso e dal profitto che torna indietro senza essere incassato. Valori su tutti i trade dal 16 dicembre (V0 effettivi; V1/V2 ricostruiti dai deal prima dei libri live del 22/12, banking storico conservativo = limite inferiore) più riga ufficiale dal 23 dicembre. Giudizio dopo 30–40 trade live: Storm tornerà reale solo se una variante dimostra expectancy positiva.</p>
   <div id="training-books"></div>
 </section>
-<section id="opt-capital" hidden style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px">
-  <h2 style="font-size:1.1rem;margin-bottom:8px"><img class="avatar" src="capital.jpg" alt="">Test ottimizzazione Capital</h2>
-  <p class="note" style="margin:0 0 12px">Tre test virtuali in parallelo: banking a +20 pips (chiusura di 2 gambe, runner a breakeven) con breakeven anticipato a +30 pips; 1 sola gamba TP1; filtro rischio (salta gli high risk, 1 gamba se SL oltre 80 pips). I trade reali Capital restano copia fedele della sala; i test mostrano solo quanto ogni variante avrebbe aggiunto o tolto.</p>
+<section id="opt-capital" style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px">
+  <h2 style="font-size:1.1rem;margin-bottom:8px"><img class="avatar" src="capital.jpg" alt="">Test ottimizzazione Capital — tutti i trade dal 16 dicembre</h2>
+  <p class="note" style="margin:0 0 12px">Tre test virtuali in parallelo: banking a +20 pips (chiusura di 2 gambe, runner a breakeven) con breakeven anticipato a +30 pips; 1 sola gamba TP1; filtro rischio (salta gli high risk, 1 gamba se SL oltre 80 pips). I trade reali Capital restano copia fedele della sala; i test mostrano solo quanto ogni variante avrebbe aggiunto o tolto. Valori su tutti i trade dal 16 dicembre: ricostruiti dai deal reali prima dei libri live (22–23/12, banking storico conservativo = limite inferiore), live esatti dopo; riga ufficiale dal 23 dicembre.</p>
   <div id="opt-capital-books"></div>
 </section>
-<section id="opt-moneyhouse" hidden style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px">
-  <h2 style="font-size:1.1rem;margin-bottom:8px"><img class="avatar" src="moneyhouse.jpg" alt="">Test ottimizzazione Money House</h2>
-  <p class="note" style="margin:0 0 12px">Test virtuale in parallelo: banking a +20 pips (chiusura di 2 gambe, runner a breakeven) e breakeven anticipato a +30 pips, senza aspettare la dichiarazione della sala che spesso arriva dopo il ritracciamento. I trade reali Money House restano copia fedele della sala; il test mostra solo quanto la gestione ottimizzata avrebbe aggiunto o tolto.</p>
+<section id="opt-moneyhouse" style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px">
+  <h2 style="font-size:1.1rem;margin-bottom:8px"><img class="avatar" src="moneyhouse.jpg" alt="">Test ottimizzazione Money House — tutti i trade dal 16 dicembre</h2>
+  <p class="note" style="margin:0 0 12px">Test virtuale in parallelo: banking a +20 pips (chiusura di 2 gambe, runner a breakeven) e breakeven anticipato a +30 pips, senza aspettare la dichiarazione della sala che spesso arriva dopo il ritracciamento. I trade reali Money House restano copia fedele della sala; il test mostra solo quanto la gestione ottimizzata avrebbe aggiunto o tolto. Valori su tutti i trade dal 16 dicembre: ricostruiti dai deal reali prima dei libri live (22/12, banking storico conservativo = limite inferiore), live esatti dopo; riga ufficiale dal 23 dicembre.</p>
   <div id="opt-moneyhouse-books"></div>
 </section>
 <p class="note">Pips netti giornalieri delle operazioni chiuse, copiate su conto demo MT5 (lotto 0.01), raggruppati per giornata broker BullWaves-LIVE (UTC: cambio giornata alle 01:00 ora italiana), coerenti con la pagina History di MT5. Dal 22 dicembre 2026 Storm è stata messa in simulazione date le sue prestazioni negative con la copia automatica delle sue operazioni (non viene messa in dubbio l'efficacia della sala, ma si dimostra che seguirla richiede esperienza e non è da copiare e incollare meccanicamente): i suoi pips simulati sono mostrati separatamente e non rientrano nel totale reale. La giornata in corso è parziale e si aggiorna a ogni chiusura. I giorni 16–22 dicembre sono la fase di learning del copier e il totale ufficiale conta dal 23 dicembre: il 21–22 sono inclusi nel learning per l’introduzione delle operazioni spiegate Money House e per le modifiche strutturali a copier, Storm in simulazione e regole; i loro dati restano visibili qui sotto. Lo switch Real spread mostra una stima degli stessi pips con spread reale XAUUSD 49 punti (4,9 pips) e BTCUSD 24,6 punti, sottraendo l'extra per ogni gamba chiusa; slippage reale ignoto, commissioni e swap invariati.</p>
@@ -281,27 +281,32 @@ document.getElementById("lot").addEventListener("input", () => { if (lastData) r
 document.querySelectorAll(".toggle-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     const s = document.getElementById(btn.dataset.target);
-    const open = s.hidden;
-    ["training", "opt-capital", "opt-moneyhouse"].forEach(id => {
-      document.getElementById(id).hidden = !(open && id === btn.dataset.target);
-    });
-    if (open) s.scrollIntoView({behavior: "smooth", block: "start"});
+    s.hidden = !s.hidden;
+    if (!s.hidden) s.scrollIntoView({behavior: "smooth", block: "start"});
   });
 });
 
 function renderBooks(books) {
+  const pick = b => spreadMode === "real" && b.pipsRealSpread !== undefined
+    ? [b.pipsRealSpread, b.winrateRealSpread] : [b.pips, b.winrate];
+  const line = (label, b) => {
+    if (!b) return "";
+    const [p, w] = pick(b);
+    return `<div class="note" style="margin:0">${label}: <strong class="${cls(p)}">${fmt(p)} pips</strong> · Trade: ${b.trades}${w !== null && w !== undefined ? " · Winrate: " + w.toFixed(0) + "%" : ""}${b.trades ? " · Media: " + fmt(p / b.trades) + " pips/trade" : ""}</div>`;
+  };
   return books.map(b => {
-    const pips = spreadMode === "real" && b.pipsRealSpread !== undefined ? b.pipsRealSpread : b.pips;
-    const winrate = spreadMode === "real" && b.winrateRealSpread !== undefined ? b.winrateRealSpread : b.winrate;
-    return
-    `<div style="border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px">
+    const [pips] = pick(b);
+    return `<div style="border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px">
        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
          <strong>${b.id} · ${b.name}</strong>
          <span class="${cls(pips)}"><strong>${fmt(pips)} pips</strong></span>
        </div>
        <p class="note" style="margin:6px 0">${b.desc}</p>
-       <div class="note" style="margin:0">Trade: ${b.trades}${winrate !== null && winrate !== undefined ? " · Winrate: " + winrate.toFixed(0) + "%" : ""}${b.trades ? " · Media: " + fmt(pips / b.trades) + " pips/trade" : " · in raccolta dati"}</div>
-     </div>`; }).join("");
+       ${line("Tutti i trade dal 16/12", b)}
+       ${line("Ufficiale dal 23/12", b.official)}
+       ${line("Solo periodo libri live", b.live)}
+     </div>`;
+  }).join("");
 }
 
 function renderTraining(data) {
