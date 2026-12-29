@@ -126,7 +126,7 @@ const fmt = v => v === null || v === undefined ? "—" :
 const cls = v => v === null || v === undefined || v === 0 ? "zero" : v > 0 ? "pos" : "neg";
 const dayLabel = d => new Date(d + "T12:00:00").toLocaleDateString("it-IT", {day:"numeric", month:"short"});
 let spreadMode = "demo";
-const val = (d, k) => spreadMode === "real" && d[k + "RealSpread"] !== undefined ? d[k + "RealSpread"] : d[k];
+const val = (d, k) => { const rk = k === "stormReal" ? "stormRealSpread" : k + "RealSpread"; return spreadMode === "real" && d[rk] !== undefined ? d[rk] : d[k]; };
 const dayTotal = d => (val(d, "stormReal") || 0) + (val(d, "capital") || 0) + (val(d, "moneyHouse") || 0);
 
 async function load() {
