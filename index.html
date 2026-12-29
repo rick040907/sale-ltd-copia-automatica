@@ -40,6 +40,8 @@
   tr.divider td{background:rgba(148,163,184,.10);color:var(--muted);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;text-align:left;padding:6px 12px}
   .badge{color:var(--accent);font-size:.72rem;font-weight:700}
   .badge-learning{color:var(--muted)}
+  .badge-sym{display:inline-block;padding:0 5px;border:1px solid var(--border);border-radius:6px;color:var(--muted);font-size:.68rem;font-weight:700;vertical-align:middle}
+  .badge-sym.btc{color:#f7931a;border-color:#f7931a}
   .chart{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:16px;overflow-x:auto}
   .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-bottom:8px}
   .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
@@ -118,7 +120,7 @@
   <p class="note" style="margin:0 0 12px">Test virtuale in parallelo: banking a +20 pips (chiusura di 2 gambe, runner a breakeven) e breakeven anticipato a +30 pips, senza aspettare la dichiarazione della sala che spesso arriva dopo il ritracciamento. I trade reali Money House restano copia fedele della sala; il test mostra solo quanto la gestione ottimizzata avrebbe aggiunto o tolto. Valori solo dal 23 dicembre, periodo ufficiale: learning escluso. Ogni card mostra la base copia fedele reale e il delta vs base. Aggiornamento automatico ogni 5 minuti (watchdog; dati MetaApi al massimo ogni 10 minuti).</p>
   <div id="opt-moneyhouse-books"></div>
 </section>
-<p class="note">Pips netti giornalieri delle operazioni chiuse, copiate su conto demo MT5 (lotto 0.01), raggruppati per giornata broker BullWaves-LIVE (UTC: cambio giornata alle 01:00 ora italiana), coerenti con la pagina History di MT5. Dal 22 dicembre 2026 Storm è stata messa in simulazione date le sue prestazioni negative con la copia automatica delle sue operazioni (non viene messa in dubbio l'efficacia della sala, ma si dimostra che seguirla richiede esperienza e non è da copiare e incollare meccanicamente): i suoi pips simulati sono mostrati separatamente e non rientrano nel totale reale. Tutti i valori ufficiali, incluso il cumulativo Storm sim in alto e la baseline V0 dei test, contano dal 23 dicembre; il 22/12 resta solo nella fase/subtotale learning separato. La giornata in corso è parziale e si aggiorna a ogni chiusura. I giorni 16–22 dicembre sono la fase di learning del copier e il totale ufficiale conta dal 23 dicembre: il 21–22 sono inclusi nel learning per l’introduzione delle operazioni spiegate Money House e per le modifiche strutturali a copier, Storm in simulazione e regole; i loro dati restano visibili qui sotto. Lo switch Real spread mostra una stima degli stessi pips con spread reale XAUUSD 49 punti (4,9 pips) e BTCUSD 24,6 punti, sottraendo l'extra per ogni gamba chiusa; slippage reale ignoto, commissioni e swap invariati.</p>
+<p class="note">Pips netti giornalieri delle operazioni chiuse, copiate su conto demo MT5 (lotto 0.01), raggruppati per giornata broker BullWaves-LIVE (UTC: cambio giornata alle 01:00 ora italiana), coerenti con la pagina History di MT5. Dal 22 dicembre 2026 Storm è stata messa in simulazione date le sue prestazioni negative con la copia automatica delle sue operazioni (non viene messa in dubbio l'efficacia della sala, ma si dimostra che seguirla richiede esperienza e non è da copiare e incollare meccanicamente): i suoi pips simulati sono mostrati separatamente e non rientrano nel totale reale. Tutti i valori ufficiali, incluso il cumulativo Storm sim in alto e la baseline V0 dei test, contano dal 23 dicembre; il 22/12 resta solo nella fase/subtotale learning separato. Accanto ai pips giornalieri il badge XAU/BTC indica il mercato operato quel giorno da ciascuna sala (XAU+BTC se entrambi; nessun badge = nessun trade chiuso). La giornata in corso è parziale e si aggiorna a ogni chiusura. I giorni 16–22 dicembre sono la fase di learning del copier e il totale ufficiale conta dal 23 dicembre: il 21–22 sono inclusi nel learning per l’introduzione delle operazioni spiegate Money House e per le modifiche strutturali a copier, Storm in simulazione e regole; i loro dati restano visibili qui sotto. Lo switch Real spread mostra una stima degli stessi pips con spread reale XAUUSD 49 punti (4,9 pips) e BTCUSD 24,6 punti, sottraendo l'extra per ogni gamba chiusa; slippage reale ignoto, commissioni e swap invariati.</p>
 <script>
 const LEARNING_UNTIL = "2026-12-22";
 const fmt = v => v === null || v === undefined ? "—" :
@@ -127,6 +129,8 @@ const cls = v => v === null || v === undefined || v === 0 ? "zero" : v > 0 ? "po
 const dayLabel = d => new Date(d + "T12:00:00").toLocaleDateString("it-IT", {day:"numeric", month:"short"});
 let spreadMode = "demo";
 const val = (d, k) => { const rk = k === "stormReal" ? "stormRealSpread" : k + "RealSpread"; return spreadMode === "real" && d[rk] !== undefined ? d[rk] : d[k]; };
+const symList = (d, k) => (d.symbols && d.symbols[k]) || [];
+const symBadge = (d, k) => { const l = symList(d, k); return l.length ? ` <span class="badge-sym${l.includes("BTC") && !l.includes("XAU") ? " btc" : ""}" title="Mercato operato: ${l.join(" + ")}">${l.join("+")}</span>` : ""; };
 const dayTotal = d => (val(d, "stormReal") || 0) + (val(d, "capital") || 0) + (val(d, "moneyHouse") || 0);
 
 async function load() {
@@ -202,9 +206,11 @@ function render(data) {
       const x = cx + (j - 1) * (barW + 2) - barW / 2;
       const top = Math.min(y(v), y(0)), height = Math.max(Math.abs(y(v) - y(0)), 2);
       const isSim = name === "Storm" && d.stormSim !== null && d.stormSim !== undefined;
+      const symKey = name === "Storm" ? (isSim ? "stormSim" : "stormReal") : name === "Capital" ? "capital" : "moneyHouse";
+      const symTxt = symList(d, symKey).length ? " · " + symList(d, symKey).join("+") : "";
       const fill = isSim ? "url(#simHatch)" : color;
       const stroke = isSim ? ` stroke="#a78bfa" stroke-width="1" stroke-dasharray="3 2"` : "";
-      svg += `<rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${barW}" height="${height.toFixed(1)}" rx="2" fill="${fill}"${stroke} opacity="${opacity}"><title>${dayLabel(d.date)} ${name}${isSim ? " (simulazione)" : ""}: ${fmt(v)} pips</title></rect>`;
+      svg += `<rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${barW}" height="${height.toFixed(1)}" rx="2" fill="${fill}"${stroke} opacity="${opacity}"><title>${dayLabel(d.date)} ${name}${isSim ? " (simulazione)" : ""}${symTxt}: ${fmt(v)} pips</title></rect>`;
       // Barre sottili dei libri virtuali, dentro/oltre la barra della sala,
       // colore simile ma distinto per tipo di test.
       const overlays = {
@@ -235,14 +241,14 @@ function render(data) {
   const row = d => {
     const stormVal = d.stormSim !== null && d.stormSim !== undefined ? val(d, "stormSim") : val(d, "stormReal");
     const storm = d.stormSim !== null && d.stormSim !== undefined
-      ? `<span class="${cls(stormVal)}">${fmt(stormVal)}</span> <span class="badge">SIM</span>`
-      : `<span class="${cls(stormVal)}">${fmt(stormVal)}</span>`;
+      ? `<span class="${cls(stormVal)}">${fmt(stormVal)}</span> <span class="badge">SIM</span>${symBadge(d, "stormSim")}`
+      : `<span class="${cls(stormVal)}">${fmt(stormVal)}</span>${symBadge(d, "stormReal")}`;
     const learn = d.date <= LEARNING_UNTIL;
     return `<tr class="${d.partial ? "partial" : ""}${learn ? " learning" : ""}">
       <td>${dayLabel(d.date)}${d.partial ? ' <span class="badge">IN CORSO</span>' : ""}${learn ? ' <span class="badge badge-learning">LEARNING</span>' : ""}</td>
       <td>${storm}</td>
-      <td class="${cls(val(d, "capital"))}">${fmt(val(d, "capital"))}</td>
-      <td class="${cls(val(d, "moneyHouse"))}">${fmt(val(d, "moneyHouse"))}</td>
+      <td class="${cls(val(d, "capital"))}">${fmt(val(d, "capital"))}${symBadge(d, "capital")}</td>
+      <td class="${cls(val(d, "moneyHouse"))}">${fmt(val(d, "moneyHouse"))}${symBadge(d, "moneyHouse")}</td>
       <td class="${cls(dayTotal(d))}"><strong>${fmt(dayTotal(d))}</strong></td></tr>`;
   };
   document.getElementById("rows").innerHTML =
