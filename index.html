@@ -105,7 +105,7 @@
 </div>
 <section id="opt-storm" style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px">
   <h2 style="font-size:1.1rem;margin-bottom:8px"><img class="avatar" src="storm.jpg" alt="">Test ottimizzazione Storm — Test dal 23 dic (ufficiale)</h2>
-  <p class="note" style="margin:0 0 12px">Storm è in simulazione: nessun ordine reale. Stiamo testando in parallelo tre modi di gestire i suoi segnali (libri virtuali V0, V1, V2) per capire quale li rende profittevoli. L'analisi dei primi trade ha mostrato che le perdite vengono da pochi stop loss pieni molto lontani dal prezzo di ingresso e dal profitto che torna indietro senza essere incassato. Valori solo dal 23 dicembre, periodo ufficiale: il learning 16–22 dicembre è escluso dai test. Giudizio dopo 30–40 trade live: Storm tornerà reale solo se una variante dimostra expectancy positiva. Ogni card mostra base V0 e delta vs base. Aggiornamento automatico ogni 5 minuti (watchdog), senza interventi manuali.</p>
+  <p class="note" style="margin:0 0 12px">Storm è in simulazione: nessun ordine reale. Stiamo testando in parallelo tre modi di gestire i suoi segnali (libri virtuali V0, V1, V2) per capire quale li rende profittevoli. L'analisi dei primi trade ha mostrato che le perdite vengono da pochi stop loss pieni molto lontani dal prezzo di ingresso e dal profitto che torna indietro senza essere incassato. Valori solo dal 23 dicembre, periodo ufficiale: il learning 16–22 dicembre è escluso dai test. Giudizio dopo 30–40 trade live: Storm tornerà reale solo se una variante dimostra expectancy positiva. Ogni card mostra base V0 e delta vs base. Attenzione ai periodi: la baseline V0 qui sotto conta solo dal 23 dicembre ufficiale, mentre il cumulativo “Storm (sim dal 22 dic)” in alto parte dall’inizio della simulazione e include anche il 22 dicembre learning, quindi i due valori non devono coincidere. Aggiornamento automatico ogni 5 minuti (watchdog), senza interventi manuali.</p>
   <div id="opt-storm-books"></div>
 </section>
 <section id="opt-capital" style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px">
@@ -118,7 +118,7 @@
   <p class="note" style="margin:0 0 12px">Test virtuale in parallelo: banking a +20 pips (chiusura di 2 gambe, runner a breakeven) e breakeven anticipato a +30 pips, senza aspettare la dichiarazione della sala che spesso arriva dopo il ritracciamento. I trade reali Money House restano copia fedele della sala; il test mostra solo quanto la gestione ottimizzata avrebbe aggiunto o tolto. Valori solo dal 23 dicembre, periodo ufficiale: learning escluso. Ogni card mostra la base copia fedele reale e il delta vs base. Aggiornamento automatico ogni 5 minuti (watchdog; dati MetaApi al massimo ogni 10 minuti).</p>
   <div id="opt-moneyhouse-books"></div>
 </section>
-<p class="note">Pips netti giornalieri delle operazioni chiuse, copiate su conto demo MT5 (lotto 0.01), raggruppati per giornata broker BullWaves-LIVE (UTC: cambio giornata alle 01:00 ora italiana), coerenti con la pagina History di MT5. Dal 22 dicembre 2026 Storm è stata messa in simulazione date le sue prestazioni negative con la copia automatica delle sue operazioni (non viene messa in dubbio l'efficacia della sala, ma si dimostra che seguirla richiede esperienza e non è da copiare e incollare meccanicamente): i suoi pips simulati sono mostrati separatamente e non rientrano nel totale reale. La giornata in corso è parziale e si aggiorna a ogni chiusura. I giorni 16–22 dicembre sono la fase di learning del copier e il totale ufficiale conta dal 23 dicembre: il 21–22 sono inclusi nel learning per l’introduzione delle operazioni spiegate Money House e per le modifiche strutturali a copier, Storm in simulazione e regole; i loro dati restano visibili qui sotto. Lo switch Real spread mostra una stima degli stessi pips con spread reale XAUUSD 49 punti (4,9 pips) e BTCUSD 24,6 punti, sottraendo l'extra per ogni gamba chiusa; slippage reale ignoto, commissioni e swap invariati.</p>
+<p class="note">Pips netti giornalieri delle operazioni chiuse, copiate su conto demo MT5 (lotto 0.01), raggruppati per giornata broker BullWaves-LIVE (UTC: cambio giornata alle 01:00 ora italiana), coerenti con la pagina History di MT5. Dal 22 dicembre 2026 Storm è stata messa in simulazione date le sue prestazioni negative con la copia automatica delle sue operazioni (non viene messa in dubbio l'efficacia della sala, ma si dimostra che seguirla richiede esperienza e non è da copiare e incollare meccanicamente): i suoi pips simulati sono mostrati separatamente e non rientrano nel totale reale. Il cumulativo Storm sim in alto è dal 22 dicembre e include il 22/12 learning; la baseline V0 dei test è invece dal 23 dicembre ufficiale. La giornata in corso è parziale e si aggiorna a ogni chiusura. I giorni 16–22 dicembre sono la fase di learning del copier e il totale ufficiale conta dal 23 dicembre: il 21–22 sono inclusi nel learning per l’introduzione delle operazioni spiegate Money House e per le modifiche strutturali a copier, Storm in simulazione e regole; i loro dati restano visibili qui sotto. Lo switch Real spread mostra una stima degli stessi pips con spread reale XAUUSD 49 punti (4,9 pips) e BTCUSD 24,6 punti, sottraendo l'extra per ogni gamba chiusa; slippage reale ignoto, commissioni e swap invariati.</p>
 <script>
 const LEARNING_UNTIL = "2026-12-22";
 const fmt = v => v === null || v === undefined ? "—" :
@@ -164,7 +164,7 @@ function render(data) {
     ["<img class=\"avatar\" src=\"capital.jpg\" alt=\"\">LTD Capital", sum(official, "capital"), "ufficiale dal 23 dic"],
     ["<img class=\"avatar\" src=\"moneyhouse.jpg\" alt=\"\">LTD Money House", sum(official, "moneyHouse"), "ufficiale dal 23 dic"],
     ["<img class=\"avatar\" src=\"storm.jpg\" alt=\"\">LTD Storm (reale)", sum(official, "stormReal"), "ufficiale dal 23 dic"],
-    ["<img class=\"avatar\" src=\"storm.jpg\" alt=\"\">LTD Storm (sim)", sum(days, "stormSim"), "fuori dal totale reale"],
+    ["<img class=\"avatar\" src=\"storm.jpg\" alt=\"\">LTD Storm (sim dal 22 dic)", sum(days, "stormSim"), "cumulativo sim dal 22 dic, include 22/12 learning · fuori dal totale reale"],
   ];
   document.getElementById("cards").innerHTML = cards.map(([l, v, det]) =>
     `<div class="card"><div class="label">${l}</div><div class="value ${cls(v)}">${fmt(v)}</div>${det ? `<div class="detail">${det}</div>` : ""}</div>`).join("");
@@ -269,7 +269,7 @@ function renderEur(data) {
     ["LTD Capital", eur(sum(official, "capital"))],
     ["LTD Money House", eur(sum(official, "moneyHouse"))],
     ["LTD Storm (reale)", eur(sum(official, "stormReal"))],
-    ["LTD Storm (sim)", eur(sum(days, "stormSim"))],
+    ["LTD Storm (sim dal 22 dic)", eur(sum(days, "stormSim"))],
     ["Fase learning", eur(sum(learning, "stormReal") + sum(learning, "capital") + sum(learning, "moneyHouse"))],
   ];
   document.getElementById("eur-rows").innerHTML = rows.map(([l, v]) =>
@@ -305,8 +305,8 @@ function renderBooks(books) {
     const [pips] = pick(b);
     return `<div style="border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px">
        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
-         <strong>${b.id} · ${b.name}</strong>
-         <span class="${cls(pips)}"><strong>${fmt(pips)} pips</strong></span>
+         <strong>${b.id} · ${b.name} <span class="badge">${b.scope || "dal 23 dic (ufficiale)"}</span></strong>
+         <span class="${cls(pips)}"><strong>${fmt(pips)} pips</strong> <span class="badge">dal 23 dic</span></span>
        </div>
        <p class="note" style="margin:6px 0">${b.desc}</p>
        ${line("Test dal 23 dic (ufficiale)", b)}
