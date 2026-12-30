@@ -51,14 +51,22 @@
   .spread-switch button{border:0;border-radius:9px;padding:9px 16px;background:transparent;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
   .spread-switch button.active{background:var(--accent);color:#111827}
   .spread-note{color:var(--muted);font-size:.8rem;margin:-8px 0 16px}
+  .top-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+  .top-actions .spread-switch{margin-bottom:16px}
+  .marketing-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:12px;background:var(--accent);color:#111827;font-weight:800;text-decoration:none;border:1px solid var(--accent)}
+  .marketing-link:hover,.marketing-link:focus-visible{filter:brightness(1.08);outline:2px solid var(--text);outline-offset:2px}
+  @media (max-width:560px){.top-actions{flex-direction:column}.marketing-link{width:100%}}
 </style>
 </head>
 <body>
 <h1>Dashboard Pips Sale LTD</h1>
 <div class="sub" id="updated">Caricamento…</div>
+<div class="top-actions">
 <div class="spread-switch" role="group" aria-label="Spread">
   <button id="spread-demo" class="active" aria-pressed="true">Demo spread</button>
   <button id="spread-real" aria-pressed="false">Real spread</button>
+</div>
+<a class="marketing-link" href="marketing.html">Pagina marketing →</a>
 </div>
 <p class="spread-note" id="spread-note">Valori ufficiali demo: spread XAUUSD 1,4 pips · BTCUSD 2,7 punti.</p>
 <div class="layout">
