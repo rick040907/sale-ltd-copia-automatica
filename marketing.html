@@ -15,11 +15,11 @@ h1{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-sty
 .official-btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(92deg,var(--gold),var(--gold2));color:#fff7ed;text-decoration:none;font-weight:950;font-style:italic;letter-spacing:.02em;padding:12px 20px;border-radius:999px;border:1px solid rgba(255,208,138,.85);box-shadow:0 14px 36px rgba(255,122,24,.38),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s ease,box-shadow .15s ease}.official-btn:hover,.official-btn:focus-visible{transform:translateY(-1px);box-shadow:0 18px 44px rgba(255,122,24,.52),inset 0 1px 0 rgba(255,255,255,.4);outline:none}
 .updated{color:var(--muted);font-size:.9rem}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}.card,.panel{background:linear-gradient(180deg,rgba(255,122,24,.10),rgba(255,122,24,.025)),linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid rgba(255,122,24,.42);border-radius:20px;padding:20px;box-shadow:0 22px 58px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,190,120,.10)}
 .room{display:flex;align-items:center;gap:12px;font-weight:900}.avatar{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--line)}.big{font-size:2.35rem;font-weight:950;margin:16px 0 4px}.sub{color:var(--muted);line-height:1.5}.pos{color:var(--pos)}.neg{color:var(--neg)}.zero{color:var(--muted)}
-.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-size:.68rem;font-weight:900;letter-spacing:.06em;color:var(--muted);vertical-align:middle}.badge.sim{color:var(--storm);border-color:var(--storm)}.badge.btc{color:#fbbf24;border-color:#fbbf24}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-size:.68rem;font-weight:900;letter-spacing:.06em;color:var(--muted);vertical-align:middle}
 .panel{margin:16px 0}.panel h2{margin:0 0 6px;font-size:1.45rem;font-style:italic;font-weight:950;letter-spacing:-.02em}.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);margin:12px 0}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}
 svg{width:100%;height:auto;display:block}.gridline{stroke:#2b3044;stroke-width:1}.axis{fill:#c3cad8;font-size:11px}.zero-line{stroke:#ff9a3d;stroke-width:1.4}
 table{width:100%;border-collapse:collapse}th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.06em}
-.note{color:var(--muted);line-height:1.65;font-size:.94rem}.disclaimer{border:1px solid rgba(255,122,24,.58);background:linear-gradient(90deg,rgba(255,122,24,.20),rgba(255,122,24,.06));border-radius:16px;padding:16px;color:#ffe8d2;line-height:1.6}
+.calc-head{display:flex;gap:16px;align-items:end;justify-content:space-between;flex-wrap:wrap}.lotbox{display:flex;align-items:center;gap:10px;background:rgba(7,11,22,.72);border:1px solid rgba(255,122,24,.58);border-radius:999px;padding:8px 8px 8px 16px}.lotbox label{color:var(--muted);font-size:.82rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em}.lotbox input{width:92px;border:0;border-radius:999px;background:linear-gradient(92deg,var(--gold),var(--gold2));color:#fff7ed;font:inherit;font-weight:950;text-align:center;padding:9px 10px;outline:none}.calc-table td:first-child{font-weight:900}.calc-table .total-row td{border-top:2px solid rgba(255,122,24,.72);background:rgba(255,122,24,.10);font-weight:950}.history-table th:last-child,.history-table td:last-child{background:rgba(255,122,24,.10);font-weight:950}.note{color:var(--muted);line-height:1.65;font-size:.94rem}.disclaimer{border:1px solid rgba(255,122,24,.58);background:linear-gradient(90deg,rgba(255,122,24,.20),rgba(255,122,24,.06));border-radius:16px;padding:16px;color:#ffe8d2;line-height:1.6}
 .footer{margin-top:28px;padding-top:18px;border-top:1px solid rgba(255,122,24,.36);color:var(--muted);font-size:.86rem;line-height:1.6;text-align:center}.footer strong{color:var(--gold2);letter-spacing:.14em;text-transform:uppercase}
 @media(max-width:820px){.cards{grid-template-columns:1fr}.wrap{padding:16px 12px 40px}th,td{padding:10px 6px;font-size:.92rem}.brandbar{align-items:flex-start;flex-direction:column}.brand-tag{text-align:left}.brand img{height:46px}.hero{padding-top:32px}}
 </style></head><body><main class="wrap">
@@ -35,17 +35,21 @@ table{width:100%;border-collapse:collapse}th,td{padding:12px 10px;border-bottom:
 <a class="official-btn" href="https://hub.ltdlegacy.com" target="_blank" rel="noopener noreferrer">Pagina ufficiale LTD →</a>
 <span class="updated" id="updated">Caricamento dati…</span></div></section>
 <section class="cards" id="cards"></section>
+<section class="panel"><div class="calc-head"><div><h2>Calcolatore pips e guadagni</h2><p class="sub">Scegli il lottaggio per operazione: guadagni stimati di oggi e dal 23 dicembre, per sala e totale.</p></div>
+<div class="lotbox"><label for="lot">Lotto</label><input id="lot" type="number" step="0.01" min="0.01" value="0.01" inputmode="decimal" aria-label="Lottaggio per operazione"></div></div>
+<div style="overflow-x:auto"><table class="calc-table"><thead><tr><th>Sala</th><th>Oggi</th><th>Guadagno oggi</th><th>Dal 23 dic</th><th>Guadagno dal 23 dic</th></tr></thead><tbody id="calcRows"></tbody></table></div>
+<p class="note" id="calcNote">Calcolo: pips × 0,10 $ a lotto 0,01, scalato sul lottaggio scelto e convertito in euro.</p></section>
 <section class="panel"><h2>Pips cumulativi dal 23 dicembre</h2><p class="sub">La linea mostra il totale progressivo di ogni sala. Sopra lo zero significa profitto cumulativo nel periodo; sotto, perdita cumulativa.</p><div class="legend" id="legend1"></div><div id="cumChart"></div></section>
 <section class="panel"><h2>Pips per ogni giorno</h2><p class="sub">Ogni punto è una giornata broker. I picchi e le giornate negative restano tutti visibili.</p><div class="legend" id="legend2"></div><div id="dayChart"></div></section>
 <section class="panel"><h2>Storico giornaliero</h2><p class="sub">Dal 23 dicembre 2026 a oggi. Solo oro/XAUUSD.</p>
-<div style="overflow-x:auto"><table><thead><tr><th>Giorno</th><th>Storm</th><th>Capital</th><th>Money House</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<div style="overflow-x:auto"><table class="history-table"><thead><tr><th>Giorno</th><th>Storm</th><th>Capital</th><th>Money House</th><th>Totale</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="panel"><h2>Come leggere questi numeri</h2>
 <p class="note">Capital e Money House sull’oro sono copiate su conto demo MT5 con lotto 0,01 per gamba. Storm è in simulazione realistica: prezzi bid/ask, spread e slippage modellati, chiusure ai prezzi effettivi e non ai pips dichiarati dalla sala. La vista Real spread ricalcola lo storico con spread reale XAUUSD 49 punti, sottraendo il costo extra per ogni gamba chiusa; è una stima dello spread, non una promessa di esecuzione.</p>
 <div class="disclaimer"><strong>Contenuti educativi, non è consulenza finanziaria.</strong> Il trading con leva comporta un rischio elevato di perdere denaro. Risultati passati e simulazioni non garantiscono risultati futuri; questa pagina è una dimostrazione storica trasparente, non un invito a investire.</div></section>
 <footer class="footer"><strong>LTD Legacy</strong><br>Live The Dream · Trasparenza prima di tutto: profitti, perdite e giornate negative restano visibili.</footer>
 </main>
 <script>
-const OFFICIAL_FROM="2026-12-23";let mode="demo",last=null;
+const OFFICIAL_FROM="2026-12-23";let mode="demo",last=null,eurUsd=1.07;
 const fmt=v=>v==null?"—":(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(1).replace(".",",");
 const cls=v=>v>0?"pos":v<0?"neg":"zero";
 const label=d=>new Date(d+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"short"});
@@ -79,15 +83,27 @@ function render(data){last=data;const days=(data.marketingDays||data.days).filte
   return `<article class="card"><div class="room"><img class="avatar" src="${r.img}" alt="">${r.name} ${r.tag}</div>
   <div class="big ${cls(total)}">${fmt(total)} <small style="font-size:1rem">pips</small></div>
   <div class="sub">Cumulativo dal 23 dic · miglior giorno ${fmt(best)} · peggior giorno ${fmt(worst)}<br>${r.desc}</div></article>`}).join("");
+ const lot=Math.max(parseFloat(document.getElementById("lot").value)||0.01,0.01);
+ const eur=pips=>pips*(lot/0.01)*0.10/eurUsd;
+ const fmtEur=v=>(v>0?"+":v<0?"−":"")+Math.abs(v).toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+ const today=days[days.length-1]||{};
+ const calc=rooms.map(r=>({name:r.name,today:val(today,r.key),total:days.reduce((a,d)=>a+val(d,r.key),0)}));
+ const todayTotal=calc.reduce((a,r)=>a+r.today,0),grandTotal=calc.reduce((a,r)=>a+r.total,0);
+ document.getElementById("calcRows").innerHTML=calc.map(r=>`<tr><td>${r.name}</td><td class="${cls(r.today)}">${fmt(r.today)} pips</td><td class="${cls(eur(r.today))}"><strong>${fmtEur(eur(r.today))}</strong></td><td class="${cls(r.total)}">${fmt(r.total)} pips</td><td class="${cls(eur(r.total))}"><strong>${fmtEur(eur(r.total))}</strong></td></tr>`).join("")+
+ `<tr class="total-row"><td>Totale</td><td class="${cls(todayTotal)}">${fmt(todayTotal)} pips</td><td class="${cls(eur(todayTotal))}">${fmtEur(eur(todayTotal))}</td><td class="${cls(grandTotal)}">${fmt(grandTotal)} pips</td><td class="${cls(eur(grandTotal))}">${fmtEur(eur(grandTotal))}</td></tr>`;
+ document.getElementById("calcNote").textContent=`Calcolo (${mode==="real"?"Real spread":"Demo spread"}): pips × 0,10 $ a lotto 0,01, scalato a lotto ${lot.toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2})} ÷ cambio EUR/USD ${eurUsd.toFixed(4)}. Valori indicativi, perdite incluse.`;
  chart("cumChart",days,true);chart("dayChart",days,false);
  document.getElementById("rows").innerHTML=[...days].reverse().map(d=>`<tr>
   <td>${label(d.date)}${d.partial?' <span class="badge">IN CORSO</span>':""}</td>
   <td class="${cls(val(d,"stormSim"))}"><strong>${fmt(val(d,"stormSim"))}</strong> ${sym(d,"stormSim")}</td>
   <td class="${cls(val(d,"capital"))}"><strong>${fmt(val(d,"capital"))}</strong>${sym(d,"capital")}</td>
-  <td class="${cls(val(d,"moneyHouse"))}"><strong>${fmt(val(d,"moneyHouse"))}</strong>${sym(d,"moneyHouse")}</td></tr>`).join("");
+  <td class="${cls(val(d,"moneyHouse"))}"><strong>${fmt(val(d,"moneyHouse"))}</strong>${sym(d,"moneyHouse")}</td>
+  <td class="${cls(val(d,"stormSim")+val(d,"capital")+val(d,"moneyHouse"))}"><strong>${fmt(val(d,"stormSim")+val(d,"capital")+val(d,"moneyHouse"))}</strong></td></tr>`).join("");
 }
 async function load(){try{const r=await fetch("data.json?t="+Date.now(),{cache:"no-store"});render(await r.json())}catch(e){document.getElementById("updated").textContent="Dati non raggiungibili, riprovo…"}}
 function setMode(m){mode=m;document.getElementById("demoBtn").classList.toggle("active",m==="demo");document.getElementById("realBtn").classList.toggle("active",m==="real");if(last)render(last)}
 document.getElementById("demoBtn").onclick=()=>setMode("demo");document.getElementById("realBtn").onclick=()=>setMode("real");
+document.getElementById("lot").addEventListener("input",()=>{if(last)render(last)});
+fetch("https://api.frankfurter.app/latest?from=EUR&to=USD").then(r=>r.json()).then(j=>{if(j.rates&&j.rates.USD){eurUsd=j.rates.USD;if(last)render(last)}}).catch(()=>{});
 load();setInterval(load,30000);
 </script></body></html>
