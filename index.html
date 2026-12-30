@@ -120,7 +120,7 @@
   <p class="note" style="margin:0 0 12px">Test virtuale in parallelo: banking a +20 pips (chiusura di 2 gambe, runner a breakeven) e breakeven anticipato a +30 pips, senza aspettare la dichiarazione della sala che spesso arriva dopo il ritracciamento. I trade reali Money House restano copia fedele della sala; il test mostra solo quanto la gestione ottimizzata avrebbe aggiunto o tolto. Valori solo dal 23 dicembre, periodo ufficiale: learning escluso. Ogni card mostra la base copia fedele reale e il delta vs base. Aggiornamento automatico ogni 5 minuti (watchdog; dati MetaApi al massimo ogni 10 minuti).</p>
   <div id="opt-moneyhouse-books"></div>
 </section>
-<p class="note">Pips netti giornalieri delle operazioni chiuse, copiate su conto demo MT5 (lotto 0.01), raggruppati per giornata broker BullWaves-LIVE (UTC: cambio giornata alle 01:00 ora italiana), coerenti con la pagina History di MT5. Dal 22 dicembre 2026 Storm è stata messa in simulazione date le sue prestazioni negative con la copia automatica delle sue operazioni (non viene messa in dubbio l'efficacia della sala, ma si dimostra che seguirla richiede esperienza e non è da copiare e incollare meccanicamente): i suoi pips simulati sono mostrati separatamente e non rientrano nel totale reale. Tutti i valori ufficiali, incluso il cumulativo Storm sim in alto e la baseline V0 dei test, contano dal 23 dicembre; il 22/12 resta solo nella fase/subtotale learning separato. Accanto ai pips giornalieri il badge XAU/BTC indica il mercato operato quel giorno da ciascuna sala (XAU+BTC se entrambi; nessun badge = nessun trade chiuso). La giornata in corso è parziale e si aggiorna a ogni chiusura. I giorni 16–22 dicembre sono la fase di learning del copier e il totale ufficiale conta dal 23 dicembre: il 21–22 sono inclusi nel learning per l’introduzione delle operazioni spiegate Money House e per le modifiche strutturali a copier, Storm in simulazione e regole; i loro dati restano visibili qui sotto. Lo switch Real spread mostra una stima degli stessi pips con spread reale XAUUSD 49 punti (4,9 pips) e BTCUSD 24,6 punti, sottraendo l'extra per ogni gamba chiusa; slippage reale ignoto, commissioni e swap invariati.</p>
+<p class="note">Pips netti giornalieri delle operazioni chiuse, copiate su conto demo MT5 (lotto 0.01), raggruppati per giornata broker BullWaves-LIVE (UTC: cambio giornata alle 01:00 ora italiana), coerenti con la pagina History di MT5. Dal 22 dicembre 2026 Storm è stata messa in simulazione date le sue prestazioni negative con la copia automatica delle sue operazioni (non viene messa in dubbio l'efficacia della sala, ma si dimostra che seguirla richiede esperienza e non è da copiare e incollare meccanicamente): i suoi pips simulati sono mostrati separatamente e non rientrano nel totale reale. Tutti i valori ufficiali, incluso il cumulativo Storm sim in alto e la baseline V0 dei test, contano dal 23 dicembre; il 22/12 resta solo nella fase/subtotale learning separato. Accanto ai pips giornalieri il badge XAU/BTC indica il mercato operato quel giorno da ciascuna sala (XAU+BTC se entrambi; nessun badge = nessun trade chiuso). La giornata in corso è parziale e si aggiorna a ogni chiusura. I giorni 16–22 dicembre sono la fase di learning del copier e il totale ufficiale conta dal 23 dicembre: il 21–22 sono inclusi nel learning per l’introduzione delle operazioni spiegate Money House e per le modifiche strutturali a copier, Storm in simulazione e regole; i loro dati restano visibili qui sotto. Dal 30 dicembre tutti i trade BTCUSD restano in simulazione realistica per tutte le sale (badge BTC SIM, fuori dal totale reale); XAU Capital/Money House resta sul conto demo. Lo switch Real spread mostra una stima degli stessi pips con spread reale XAUUSD 49 punti (4,9 pips) e BTCUSD 24,6 punti, sottraendo l'extra per ogni gamba chiusa; slippage reale ignoto, commissioni e swap invariati.</p>
 <script>
 const LEARNING_UNTIL = "2026-12-22";
 const fmt = v => v === null || v === undefined ? "—" :
@@ -131,7 +131,8 @@ let spreadMode = "demo";
 const val = (d, k) => { const rk = k === "stormReal" ? "stormRealSpread" : k + "RealSpread"; return spreadMode === "real" && d[rk] !== undefined ? d[rk] : d[k]; };
 const symList = (d, k) => (d.symbols && d.symbols[k]) || [];
 const symBadge = (d, k) => { const l = symList(d, k); return l.length ? ` <span class="badge-sym${l.includes("BTC") && !l.includes("XAU") ? " btc" : ""}" title="Mercato operato: ${l.join(" + ")}">${l.join("+")}</span>` : ""; };
-const dayTotal = d => (val(d, "stormReal") || 0) + (val(d, "capital") || 0) + (val(d, "moneyHouse") || 0);
+const realVal = (d,k) => val(d,k+"Real") ?? val(d,k);
+const dayTotal = d => (val(d, "stormReal") || 0) + (realVal(d,"capital") || 0) + (realVal(d,"moneyHouse") || 0);
 
 async function load() {
   try {
@@ -150,8 +151,8 @@ function render(data) {
   const official = days.filter(d => d.date > LEARNING_UNTIL);
   const learning = days.filter(d => d.date <= LEARNING_UNTIL);
   const sum = (arr, k) => arr.reduce((a, d) => a + (val(d, k) || 0), 0);
-  const officialTotal = sum(official, "stormReal") + sum(official, "capital") + sum(official, "moneyHouse");
-  const learningTotal = sum(learning, "stormReal") + sum(learning, "capital") + sum(learning, "moneyHouse");
+  const officialTotal = sum(official, "stormReal") + official.reduce((a,d)=>a+(realVal(d,"capital")||0)+(realVal(d,"moneyHouse")||0),0);
+  const learningTotal = sum(learning, "stormReal") + learning.reduce((a,d)=>a+(realVal(d,"capital")||0)+(realVal(d,"moneyHouse")||0),0);
   const stormSimOfficial = sum(official, "stormSim");
   const stormSimLearning = sum(learning, "stormSim");
   const total = officialTotal + learningTotal;
@@ -247,8 +248,8 @@ function render(data) {
     return `<tr class="${d.partial ? "partial" : ""}${learn ? " learning" : ""}">
       <td>${dayLabel(d.date)}${d.partial ? ' <span class="badge">IN CORSO</span>' : ""}${learn ? ' <span class="badge badge-learning">LEARNING</span>' : ""}</td>
       <td>${storm}</td>
-      <td class="${cls(val(d, "capital"))}">${fmt(val(d, "capital"))}${symBadge(d, "capital")}</td>
-      <td class="${cls(val(d, "moneyHouse"))}">${fmt(val(d, "moneyHouse"))}${symBadge(d, "moneyHouse")}</td>
+      <td class="${cls(val(d, "capital"))}">${fmt(val(d, "capital"))}${val(d,"capitalSim") ? ' <span class="badge">BTC SIM</span>' : ""}${symBadge(d, "capital")}</td>
+      <td class="${cls(val(d, "moneyHouse"))}">${fmt(val(d, "moneyHouse"))}${val(d,"moneyHouseSim") ? ' <span class="badge">BTC SIM</span>' : ""}${symBadge(d, "moneyHouse")}</td>
       <td class="${cls(dayTotal(d))}"><strong>${fmt(dayTotal(d))}</strong></td></tr>`;
   };
   document.getElementById("rows").innerHTML =
@@ -273,13 +274,13 @@ function renderEur(data) {
   const fmtEur = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toLocaleString("it-IT", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " €";
   const today = days[days.length - 1];
   const rows = [
-    ["Totale ufficiale (dal 23 dic)", eur(sum(official, "stormReal") + sum(official, "capital") + sum(official, "moneyHouse"))],
+    ["Totale ufficiale (dal 23 dic)", eur(sum(official, "stormReal") + official.reduce((a,d)=>a+(realVal(d,"capital")||0)+(realVal(d,"moneyHouse")||0),0))],
     ["Oggi (parziale)", eur(dayTotal(today))],
     ["LTD Capital (dal 23 dic)", eur(sum(official, "capital"))],
     ["LTD Money House (dal 23 dic)", eur(sum(official, "moneyHouse"))],
     ["LTD Storm reale (dal 23 dic)", eur(sum(official, "stormReal"))],
     ["LTD Storm sim ufficiale (dal 23 dic)", eur(sum(official, "stormSim"))],
-    ["Learning reale 16–22 dic (separato)", eur(sum(learning, "stormReal") + sum(learning, "capital") + sum(learning, "moneyHouse"))],
+    ["Learning reale 16–22 dic (separato)", eur(sum(learning, "stormReal") + learning.reduce((a,d)=>a+(realVal(d,"capital")||0)+(realVal(d,"moneyHouse")||0),0))],
     ["Storm sim learning 22 dic (separato)", eur(sum(learning, "stormSim"))],
   ];
   document.getElementById("eur-rows").innerHTML = rows.map(([l, v]) =>
