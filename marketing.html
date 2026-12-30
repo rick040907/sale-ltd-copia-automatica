@@ -28,17 +28,17 @@ table{width:100%;border-collapse:collapse}th,td{padding:12px 10px;border-bottom:
 </header>
 <section class="hero"><div class="eyebrow">LTD Legacy · Live The Dream</div>
 <h1>Le sale, giorno per giorno.<br><span class="grad">Numeri veri, perdite incluse.</span></h1>
-<p class="lead">Pips giornalieri e cumulativi dal <strong>23 dicembre 2026</strong>, copiati automaticamente e aggiornati dai dati registrati. Nessuna giornata negativa nascosta: se una sala perde, la linea scende e la tabella lo mostra.</p>
+<p class="lead">Solo oro (XAUUSD). Pips giornalieri e cumulativi dal <strong>23 dicembre 2026</strong>, copiati automaticamente e aggiornati dai dati registrati. Nessuna giornata negativa nascosta: se una sala perde, la linea scende e la tabella lo mostra.</p>
 <div class="toolbar"><div class="toggle" role="group" aria-label="Vista spread">
 <button id="demoBtn" class="active">Demo spread</button><button id="realBtn">Real spread</button></div>
 <span class="updated" id="updated">Caricamento dati…</span></div></section>
 <section class="cards" id="cards"></section>
 <section class="panel"><h2>Pips cumulativi dal 23 dicembre</h2><p class="sub">La linea mostra il totale progressivo di ogni sala. Sopra lo zero significa profitto cumulativo nel periodo; sotto, perdita cumulativa.</p><div class="legend" id="legend1"></div><div id="cumChart"></div></section>
 <section class="panel"><h2>Pips per ogni giorno</h2><p class="sub">Ogni punto è una giornata broker. I picchi e le giornate negative restano tutti visibili.</p><div class="legend" id="legend2"></div><div id="dayChart"></div></section>
-<section class="panel"><h2>Storico giornaliero</h2><p class="sub">Dal 23 dicembre 2026 a oggi. Badge XAU/BTC = mercato operato; SIM = simulazione realistica.</p>
+<section class="panel"><h2>Storico giornaliero</h2><p class="sub">Dal 23 dicembre 2026 a oggi. Solo oro/XAUUSD; SIM = simulazione realistica.</p>
 <div style="overflow-x:auto"><table><thead><tr><th>Giorno</th><th>Storm</th><th>Capital</th><th>Money House</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="panel"><h2>Come leggere questi numeri</h2>
-<p class="note">Capital e Money House sull’oro sono copiate su conto demo MT5 con lotto 0,01 per gamba. Storm è in simulazione realistica: prezzi bid/ask, spread e slippage modellati, chiusure ai prezzi effettivi e non ai pips dichiarati dalla sala. Dal 30 dicembre anche tutti i trade Bitcoin restano in simulazione realistica per ogni sala e sono etichettati BTC SIM. La vista Real spread ricalcola lo storico con spread reale XAUUSD 49 punti e BTCUSD 24,6 punti, sottraendo il costo extra per ogni gamba chiusa; è una stima dello spread, non una promessa di esecuzione.</p>
+<p class="note">Capital e Money House sull’oro sono copiate su conto demo MT5 con lotto 0,01 per gamba. Storm è in simulazione realistica: prezzi bid/ask, spread e slippage modellati, chiusure ai prezzi effettivi e non ai pips dichiarati dalla sala. La vista Real spread ricalcola lo storico con spread reale XAUUSD 49 punti, sottraendo il costo extra per ogni gamba chiusa; è una stima dello spread, non una promessa di esecuzione.</p>
 <div class="disclaimer"><strong>Contenuti educativi, non è consulenza finanziaria.</strong> Il trading con leva comporta un rischio elevato di perdere denaro. Risultati passati e simulazioni non garantiscono risultati futuri; questa pagina è una dimostrazione storica trasparente, non un invito a investire.</div></section>
 <footer class="footer"><strong>LTD Legacy</strong><br>Live The Dream · Trasparenza prima di tutto: profitti, perdite e giornate negative restano visibili.</footer>
 </main>
@@ -49,10 +49,10 @@ const cls=v=>v>0?"pos":v<0?"neg":"zero";
 const label=d=>new Date(d+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"short"});
 const rooms=[
  {key:"stormSim",name:"LTD Storm",img:"storm.jpg",color:"#a78bfa",tag:'<span class="badge sim">SIM</span>',desc:"Simulazione realistica, fuori dal totale reale."},
- {key:"capital",name:"LTD Capital",img:"capital.jpg",color:"#38bdf8",tag:"",desc:"Oro su demo MT5; Bitcoin in simulazione."},
- {key:"moneyHouse",name:"LTD Money House",img:"moneyhouse.jpg",color:"#f59e0b",tag:"",desc:"Oro su demo MT5; Bitcoin in simulazione."}];
+ {key:"capital",name:"LTD Capital",img:"capital.jpg",color:"#38bdf8",tag:"",desc:"Solo oro/XAUUSD su demo MT5."},
+ {key:"moneyHouse",name:"LTD Money House",img:"moneyhouse.jpg",color:"#f59e0b",tag:"",desc:"Solo oro/XAUUSD su demo MT5."}];
 const val=(d,k)=>mode==="real"&&d[k+"RealSpread"]!==undefined?d[k+"RealSpread"]:(d[k]||0);
-const sym=(d,k)=>((d.symbols||{})[k]||[]).map(x=>`<span class="badge ${x==="BTC"?"btc":""}">${x}</span>`).join(" ");
+const sym=()=>'<span class="badge">XAU</span>';
 function chart(el,days,cumulative){
  const W=1080,H=360,L=64,R=24,T=24,B=44,pw=W-L-R,ph=H-T-B;
  const series=rooms.map(r=>{let acc=0;return{...r,pts:days.map(d=>{const v=val(d,r.key);acc+=v;return cumulative?acc:v})}});
@@ -67,7 +67,7 @@ function chart(el,days,cumulative){
   s.pts.forEach((v,i)=>{svg+=`<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="#0d1322" stroke="${s.color}" stroke-width="2.5"><title>${label(days[i].date)} · ${s.name}: ${fmt(v)} pips${cumulative?" cumulativi":""}</title></circle>`})});
  document.getElementById(el).innerHTML=svg+"</svg>";
 }
-function render(data){last=data;const days=data.days.filter(d=>d.date>=OFFICIAL_FROM);
+function render(data){last=data;const days=(data.marketingDays||data.days).filter(d=>d.date>=OFFICIAL_FROM);
  document.getElementById("updated").textContent="Aggiornato: "+new Date(data.updatedAt).toLocaleString("it-IT")+" · vista "+(mode==="real"?"Real spread":"Demo spread");
  const legend=rooms.map(r=>`<span><span class="dot" style="background:${r.color}"></span>${r.name}</span>`).join("");
  document.getElementById("legend1").innerHTML=legend;document.getElementById("legend2").innerHTML=legend;
@@ -81,8 +81,8 @@ function render(data){last=data;const days=data.days.filter(d=>d.date>=OFFICIAL_
  document.getElementById("rows").innerHTML=[...days].reverse().map(d=>`<tr>
   <td>${label(d.date)}${d.partial?' <span class="badge">IN CORSO</span>':""}</td>
   <td class="${cls(val(d,"stormSim"))}"><strong>${fmt(val(d,"stormSim"))}</strong> <span class="badge sim">SIM</span> ${sym(d,"stormSim")}</td>
-  <td class="${cls(val(d,"capital"))}"><strong>${fmt(val(d,"capital"))}</strong>${val(d,"capitalSim")?' <span class="badge sim">BTC SIM</span>':""} ${sym(d,"capital")}</td>
-  <td class="${cls(val(d,"moneyHouse"))}"><strong>${fmt(val(d,"moneyHouse"))}</strong>${val(d,"moneyHouseSim")?' <span class="badge sim">BTC SIM</span>':""} ${sym(d,"moneyHouse")}</td></tr>`).join("");
+  <td class="${cls(val(d,"capital"))}"><strong>${fmt(val(d,"capital"))}</strong>${sym(d,"capital")}</td>
+  <td class="${cls(val(d,"moneyHouse"))}"><strong>${fmt(val(d,"moneyHouse"))}</strong>${sym(d,"moneyHouse")}</td></tr>`).join("");
 }
 async function load(){try{const r=await fetch("data.json?t="+Date.now(),{cache:"no-store"});render(await r.json())}catch(e){document.getElementById("updated").textContent="Dati non raggiungibili, riprovo…"}}
 function setMode(m){mode=m;document.getElementById("demoBtn").classList.toggle("active",m==="demo");document.getElementById("realBtn").classList.toggle("active",m==="real");if(last)render(last)}
