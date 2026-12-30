@@ -44,7 +44,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:12px 10px;border-bottom:
 <section class="panel"><h2>Storico giornaliero</h2><p class="sub">Dal 23 dicembre 2026 a oggi. Solo oro/XAUUSD.</p>
 <div style="overflow-x:auto"><table class="history-table"><thead><tr><th>Giorno</th><th>Storm</th><th>Capital</th><th>Money House</th><th>Totale</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="panel"><h2>Come leggere questi numeri</h2>
-<p class="note">Capital e Money House sull’oro sono copiate su conto demo MT5 con lotto 0,01 per gamba. Storm è in simulazione realistica: prezzi bid/ask, spread e slippage modellati, chiusure ai prezzi effettivi e non ai pips dichiarati dalla sala. La vista Real spread ricalcola lo storico con spread reale XAUUSD 49 punti, sottraendo il costo extra per ogni gamba chiusa; è una stima dello spread, non una promessa di esecuzione.</p>
+<p class="note">Capital e Money House sull’oro sono copiate su conto demo MT5 con lotto 0,01 per gamba. Storm è stata in simulazione realistica fino al 30 dicembre 2026 alle 18:36 Europe/Rome (prezzi bid/ask, spread e slippage modellati, chiusure ai prezzi effettivi e non ai pips dichiarati dalla sala); da quel momento è copiata su conto demo MT5 come Capital e Money House. La vista Real spread ricalcola lo storico con spread reale XAUUSD 49 punti, sottraendo il costo extra per ogni gamba chiusa; è una stima dello spread, non una promessa di esecuzione.</p>
 <div class="disclaimer"><strong>Contenuti educativi, non è consulenza finanziaria.</strong> Il trading con leva comporta un rischio elevato di perdere denaro. Risultati passati e simulazioni non garantiscono risultati futuri; questa pagina è una dimostrazione storica trasparente, non un invito a investire.</div></section>
 <footer class="footer"><strong>LTD Legacy</strong><br>Live The Dream · Trasparenza prima di tutto: profitti, perdite e giornate negative restano visibili.</footer>
 </main>
@@ -54,7 +54,7 @@ const fmt=v=>v==null?"—":(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(1).replace
 const cls=v=>v>0?"pos":v<0?"neg":"zero";
 const label=d=>new Date(d+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"short"});
 const rooms=[
- {key:"stormSim",name:"LTD Storm",img:"storm.jpg",color:"#a78bfa",tag:'',desc:"Fuori dal totale reale."},
+ {key:"storm",name:"LTD Storm",img:"storm.jpg",color:"#a78bfa",tag:'',desc:"Solo oro/XAUUSD: simulazione fino al 30 dicembre 2026 alle 18:36 Europe/Rome, poi demo MT5."},
  {key:"capital",name:"LTD Capital",img:"capital.jpg",color:"#38bdf8",tag:"",desc:"Solo oro/XAUUSD su demo MT5."},
  {key:"moneyHouse",name:"LTD Money House",img:"moneyhouse.jpg",color:"#f59e0b",tag:"",desc:"Solo oro/XAUUSD su demo MT5."}];
 const val=(d,k)=>mode==="real"&&d[k+"RealSpread"]!==undefined?d[k+"RealSpread"]:(d[k]||0);
@@ -95,10 +95,10 @@ function render(data){last=data;const days=(data.marketingDays||data.days).filte
  chart("cumChart",days,true);chart("dayChart",days,false);
  document.getElementById("rows").innerHTML=[...days].reverse().map(d=>`<tr>
   <td>${label(d.date)}${d.partial?' <span class="badge">IN CORSO</span>':""}</td>
-  <td class="${cls(val(d,"stormSim"))}"><strong>${fmt(val(d,"stormSim"))}</strong> ${sym(d,"stormSim")}</td>
+  <td class="${cls(val(d,"storm"))}"><strong>${fmt(val(d,"storm"))}</strong> ${sym(d,"storm")}</td>
   <td class="${cls(val(d,"capital"))}"><strong>${fmt(val(d,"capital"))}</strong>${sym(d,"capital")}</td>
   <td class="${cls(val(d,"moneyHouse"))}"><strong>${fmt(val(d,"moneyHouse"))}</strong>${sym(d,"moneyHouse")}</td>
-  <td class="${cls(val(d,"stormSim")+val(d,"capital")+val(d,"moneyHouse"))}"><strong>${fmt(val(d,"stormSim")+val(d,"capital")+val(d,"moneyHouse"))}</strong></td></tr>`).join("");
+  <td class="${cls(val(d,"storm")+val(d,"capital")+val(d,"moneyHouse"))}"><strong>${fmt(val(d,"storm")+val(d,"capital")+val(d,"moneyHouse"))}</strong></td></tr>`).join("");
 }
 async function load(){try{const r=await fetch("data.json?t="+Date.now(),{cache:"no-store"});render(await r.json())}catch(e){document.getElementById("updated").textContent="Dati non raggiungibili, riprovo…"}}
 function setMode(m){mode=m;document.getElementById("demoBtn").classList.toggle("active",m==="demo");document.getElementById("realBtn").classList.toggle("active",m==="real");if(last)render(last)}
